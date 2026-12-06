@@ -1,6 +1,6 @@
 # ハーネスを使っているリポジトリ
 
-調査日: 2026-12-06（日本時間）。この文書は調査記録である。人の判断は `docs/decisions/` と `docs/learnings.md`、機能の判断は `features/<slug>/` に残す。ゲートは変えていない。
+調査日: 2026-12-06（日本時間）。この文書は調査記録である。人の判断は `docs/decisions/` と `docs/learnings.md`、機能の判断は `features/<slug>/` に残す。調査時点の記述は下に残し、その後に足したゲートの拒否は「辺が無い」の末尾に書く。
 
 非公開リポジトリの決定本文、画面の文言、設計の引用は写していない。残したのは、ゲートが読むパス、blob、作業ログの形、name とホストの世代である。
 
@@ -102,11 +102,11 @@ Chigaeshinon の `.cursor/skills` は、ハーネスの skill ファイルが無
 
 `cycle/required-cycle.json` は5リポジトリとも同じ blob で、`edges` は空である。commit がゲートを呼ぶ、作業ログの続きが push を止める、レビューマーカーが push と `gh pr create` を止める、という遷移は hook とゲートの中にある。skill から skill への機械の辺は無い。`beforeShellExecution` は、そのコマンドの許可と拒否だけである（`docs/decisions/0048-uber-code-mode.md`）。hook は次の skill を起動しない。
 
-設計の文を実装へ渡す遷移は、hook で skill を起動する形には乗らない。ゲートがこれを見る。作業ログに要件か設計の行を足した commit は、同じ木の `contracts/*.contract.ts` に、親の木に無かった振る舞い行が要る。行には `args` と、`returns` か `throws` が要る。空の `behaviors` は契約検査が失敗する。`features/<slug>/` の `*.test.mjs` は、slug 名のファイル以外も実行する。`apps/` は型と画面検証の対象、`crates/` は `cargo test` の対象である。
+設計の文を実装へ渡す遷移は、hook で skill を起動する形には乗らない。ゲートがこれを見る。作業ログに要件か設計の行を足した commit は、同じ木の `contracts/*.contract.ts` に、親の木に無かった振る舞い行が要る。行には `args` と、`returns` か `throws` が要る。親に既にある行と同じ本文の複製は、新しい入出力に数えない。空の `behaviors` は契約検査が失敗する。`features/<slug>/` の `*.test.mjs` は、slug 名のファイル以外も実行する。`apps/` は型と画面検証の対象、`crates/` は `cargo test` の対象である。
 
 ## この調査が変えないもの
 
-ゲート、policy、契約、作業ログの仕組みは変えていない。新しいフォルダは作っていない。判断の理由はいままでどおり `docs/decisions/` に残し、実行される入出力は `contracts/*.contract.ts` の振る舞い行に置く。作業ログは残作業のラッチのままにする。
+新しいフォルダは作っていない。判断の理由はいままでどおり `docs/decisions/` に残し、実行される入出力は `contracts/*.contract.ts` の振る舞い行に置く。作業ログは残作業のラッチのままにする。ゲートには、上に書いた拒否を足した。
 
 各リポジトリで次に見る場所は、次のとおりである。
 

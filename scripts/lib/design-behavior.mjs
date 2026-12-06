@@ -96,9 +96,23 @@ export function behaviorRowOk(row) {
 }
 
 /**
+ * 親に同じ本文がある行は、複製しても新しい入出力にしない。
  * @param {string[]} before
  * @param {string[]} after
  */
+function addedNew(before, after) {
+	const have = new Set(before);
+	const seen = new Set();
+	/** @type {string[]} */
+	const added = [];
+	for (const row of after) {
+		if (have.has(row) || seen.has(row)) continue;
+		seen.add(row);
+		added.push(row);
+	}
+	return added;
+}
+
 function addedRows(before, after) {
 	const have = new Map();
 	for (const row of before) have.set(row, (have.get(row) || 0) + 1);
@@ -127,7 +141,7 @@ function decidedKeys(text) {
 export function designBehaviorGaps(input) {
 	const decided = addedRows(decidedKeys(input.beforeLog), decidedKeys(input.afterLog));
 	if (decided.length === 0) return [];
-	const behaviors = addedRows(
+	const behaviors = addedNew(
 		input.beforeContracts.flatMap(behaviorRows),
 		input.afterContracts.flatMap(behaviorRows)
 	);

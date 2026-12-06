@@ -56,6 +56,20 @@ test('決めた行が増えていなければ、既存の clamp だけで通る'
 	);
 });
 
+test('既存の振る舞い行の複製は新しい入出力にならない', () => {
+	const doubled = CONTRACT.replace(`${ROW},`, `${ROW},\n\t${ROW},`);
+	const afterLog = `${JSON.stringify({ kind: 'decided', what: '設計', left: ['実装'] })}\n`;
+	assert.deepEqual(
+		designBehaviorGaps({
+			beforeLog: '',
+			afterLog,
+			beforeContracts: [CONTRACT],
+			afterContracts: [doubled]
+		}),
+		['設計の入出力が契約に無い']
+	);
+});
+
 test('空のオブジェクトは入出力にならない', () => {
 	const afterLog = `${JSON.stringify({ kind: 'decided', what: '設計', left: ['実装'] })}\n`;
 	const added = 'export const behaviors = [\n\t{ args: [11, 0, 10], returns: 10 },\n\t{},\n];\n';
