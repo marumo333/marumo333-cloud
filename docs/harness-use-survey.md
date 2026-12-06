@@ -44,9 +44,9 @@
 
 `contract-check.mjs` は5つともテンプレートと同じなので、契約の検査そのものは同じである。違うのは、差分をプロダクトコードへ分類する側と、hook の世代である。
 
-現テンプレートのプロダクトコードは `features/` と `src/` と `app/` である（`policy/canon.rego` の `product_path`）。`apps/` と `crates/` は入らない。差分がプロダクトコードを含まない commit は、ゲートが「プロダクト差分は無い」と出して、振る舞いのテストも型検査も走らない。
+調査時点のプロダクトコードは `features/` と `src/` と `app/` だった。`apps/` と `crates/` は入っていなかった。差分がプロダクトコードを含まない commit は、ゲートが「プロダクト差分は無い」と出して、振る舞いのテストも型検査も走らなかった。いまの `product_path` は `apps/` と `crates/` を含む。
 
-`scripts/check-behavior.mjs` が見るのは、`features/<slug>/requirements.md` があり、その本文が WHEN / SHALL か Given / When / Then で埋まっていて、`features/<slug>/<slug>.test.mjs` が置き換え済みで成功することである。隣にある別名のテストは、この関数は実行しない。`design.md` の本文は実行しない。
+調査時点の `scripts/check-behavior.mjs` が見るのは、`features/<slug>/requirements.md` があり、その本文が WHEN / SHALL か Given / When / Then で埋まっていて、`features/<slug>/<slug>.test.mjs` が置き換え済みで成功することだった。隣にある別名のテストは実行していなかった。`design.md` の本文は実行しない。いまは同じディレクトリの `*.test.mjs` を実行する。
 
 ## 同じ課題
 
@@ -102,7 +102,7 @@ Chigaeshinon の `.cursor/skills` は、ハーネスの skill ファイルが無
 
 `cycle/required-cycle.json` は5リポジトリとも同じ blob で、`edges` は空である。commit がゲートを呼ぶ、作業ログの続きが push を止める、レビューマーカーが push と `gh pr create` を止める、という遷移は hook とゲートの中にある。skill から skill への機械の辺は無い。`beforeShellExecution` は、そのコマンドの許可と拒否だけである（`docs/decisions/0048-uber-code-mode.md`）。hook は次の skill を起動しない。
 
-設計の文を実装へ渡す遷移は、hook で skill を起動する形には乗らない。乗せる場所は、いまのゲートである。設計を決めた木は、その入出力が契約の振る舞い行か、ゲートが実行するテストの断言になっているときだけ commit できる、という条件が候補である。この PR はその条件を採用していない。期待する入出力は、設計のときに親が固定する。空の `behaviors` を後から足しても、契約検査は通る。
+設計の文を実装へ渡す遷移は、hook で skill を起動する形には乗らない。ゲートがこれを見る。作業ログに要件か設計の行を足した commit は、同じ木の `contracts/*.contract.ts` に、親の木に無かった振る舞い行が要る。行には `args` と、`returns` か `throws` が要る。空の `behaviors` は契約検査が失敗する。`features/<slug>/` の `*.test.mjs` は、slug 名のファイル以外も実行する。`apps/` は型と画面検証の対象、`crates/` は `cargo test` の対象である。
 
 ## この調査が変えないもの
 
@@ -112,7 +112,7 @@ Chigaeshinon の `.cursor/skills` は、ハーネスの skill ファイルが無
 
 | 対象 | 見る場所 |
 | --- | --- |
-| テンプレート | 設計の文と、ゲートが実行する入出力が同じ木にあるか。この PR では条件を足していない |
+| テンプレート | 要件か設計の行を足す commit は、契約の新しい振る舞い行が同じ木に要る。`apps/` と `crates/` の差分はプロダクトコードである |
 | SuiteLLM | name が `marumo-cloud` のまま機能ファイルがある。Python のテストは `check-behavior` の対象外。古いホストが残っている |
 | gijinote | `pnpm test` はハーネスのランナーで、製品の Vitest は別スクリプト。契約は `clamp` のみ |
 | corporate-website | 製品のディレクトリが無く、name は `marumo-cloud` のまま |

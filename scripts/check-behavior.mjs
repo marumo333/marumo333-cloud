@@ -57,19 +57,31 @@ export function runCheckBehavior(root) {
 	}
 	if (problems.length) return { ok: false, lines: problems };
 	for (const slug of slugs) {
-		const failure = runFeatureTest(root, slug);
-		if (failure) problems.push(failure);
+		for (const name of featureTests(featuresDir, slug)) {
+			const failure = runFeatureTest(root, join('features', slug, name));
+			if (failure) problems.push(failure);
+		}
 	}
 	if (problems.length) return { ok: false, lines: problems };
 	return { ok: true, lines: [`[check-behavior] ${slugs.length} 機能のテストが成功`] };
 }
 
 /**
- * @param {string} root
+ * @param {string} featuresDir
  * @param {string} slug
  */
-function runFeatureTest(root, slug) {
-	const testPath = join(root, 'features', slug, `${slug}.test.mjs`);
+function featureTests(featuresDir, slug) {
+	return readdirSync(join(featuresDir, slug))
+		.filter((name) => name.endsWith('.test.mjs'))
+		.sort();
+}
+
+/**
+ * @param {string} root
+ * @param {string} rel
+ */
+function runFeatureTest(root, rel) {
+	const testPath = join(root, rel);
 	const env = { ...process.env };
 	// 親が node --test のとき、子の --test は再入としてファイルを実行しない。
 	delete env.NODE_TEST_CONTEXT;
@@ -85,7 +97,7 @@ function runFeatureTest(root, slug) {
 		.split('\n')
 		.slice(-12)
 		.join('\n');
-	return `[check-behavior] ${slug}: テストが失敗\n${detail}`;
+	return `[check-behavior] ${rel}: テストが失敗\n${detail}`;
 }
 
 function main() {

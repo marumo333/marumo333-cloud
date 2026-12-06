@@ -26,7 +26,19 @@ for (const name of files) {
 		console.error(`[contract] 振る舞い ${name} に関数 ${mod.target.exportName} が無い`);
 		process.exit(1);
 	}
+	if (!Array.isArray(mod.behaviors) || mod.behaviors.length === 0) {
+		console.error(`[contract] 振る舞いが空 ${name}`);
+		process.exit(1);
+	}
 	for (const behavior of mod.behaviors) {
+		if (
+			!behavior ||
+			!Array.isArray(behavior.args) ||
+			(!Object.hasOwn(behavior, 'returns') && !Object.hasOwn(behavior, 'throws'))
+		) {
+			console.error(`[contract] 振る舞い ${name} に args と returns か throws が無い`);
+			process.exit(1);
+		}
 		try {
 			const got = fn(...behavior.args);
 			if (Object.hasOwn(behavior, 'throws')) {
