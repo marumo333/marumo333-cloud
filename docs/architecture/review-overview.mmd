@@ -21,7 +21,7 @@ flowchart TB
   FG --> BEH["契約の振る舞い"]
   FG --> PR["PR"]
   PR --> HM["人間マージ"]
-  HM --> CY["次の cycle"]
+  HM -.->|"入場が通るとき"| CY["次の cycle"]
   HM --> DC["docs/decisions"]
   G -.->|重ならないスライスの前| BA["計画確認 backend-architect"]
   G -.->|人が明示した1回| SR["追加席 security-reviewer"]
