@@ -14,14 +14,14 @@ Cursor のクラウドで開発を閉じる**テンプレート**。対象は席
 
 commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単純な代入、`sh -c` と `eval` の中、`printf` や `echo` を `sh` へ渡す書き方、フラグ位置のコマンド置換を拒否する。`-F` と `--file` の値にあるコマンド置換は hook 回避にしない。壊れた hook 入力は許可に倒さず拒否する。完全なシェル解析ではない。
 
-秘密の書き込みは、パスが `src` であるかに依存しない。実 `.env` は commit の検査が止める。文字列の検査は `.cursor/hooks/block-secret-write.mjs` にある。
+秘密の書き込みは、パスが `src` であるかに依存しない。実 `.env` と、ステージ済みファイルの秘密文字列は、commit の検査が止める。
 
 ## 何をするか
 
 - 席: 親は grok-4.7-xhigh。検証は親が契約と feature-gate を実行する。検証用の subagent は出さない
 - 機能の正本は `features/<slug>/` の振る舞いとテスト。機能ごとに ADR、レビュー、proposed、admitted は作らない
-- ゲート: OPA `node scripts/feature-gate.mjs`（自己改善ループそのものではない）
-- 管理: 人間のマージが承認を `cycle/events.jsonl` に載せ、次の周を開く。skill の省略率では決めない
+- ゲート: `node scripts/feature-gate.mjs`。OPA は policy のテスト、差分パスの分類、マージ後の入場、dispatch の deny を評価する。契約の入出力と作業ログは Node が見る。自己改善ループそのものではない
+- 管理: 人間のマージが承認を `cycle/events.jsonl` に載せる。次の周は、承認があること、開いている `cycle/` の PR が無いこと、未処理の followup が無いことで開く。省略率は見ない
 - 再起: 人間が作業の PR をマージすると承認をマージ先へ直接載せる。入場が通れば次の cycle が開く。記録用の PR は開かない。Feature 票は開かない。エージェントは自動起動しない
 - パッケージ: pnpm（[ADR 0041](docs/decisions/0041-pnpm-package-manager.md)）
 - commit: hook 必須。主語は `feat:` / `fix:` / `docs:` 等 + 日本語（[ADR 0042](docs/decisions/0042-always-on-precommit-ja-conventional.md)）
@@ -44,9 +44,9 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 ## アーキテクチャ
 
 このハーネスは席・ゲート・cycle で回る。入力は人間の依頼と `features/<slug>/` の振る舞い、
-実行は席、token効率化は code-mode と packet、品質ゲートは hooks / OPA / feature-gate、
-成果は振る舞いのテストと `docs/decisions/` と policy、フィードバックは次の cycle である。
-監査の主体は親である。モデルは grok-4.7-xhigh。Uber の Gateway や艦隊は置かない。feature-gate は OPA の検査と契約とレビュー上限を実行する。canon の一覧はハーネスの正本で、差分がそこを含むと stay を拒否する。被覆率にはしない。`features/` と `src/` と `app/` の差分は、振る舞いのテストと `tsc --noEmit` を見る。正本へは書かない。
+実行は席、token効率化は code-mode と packet、品質ゲートは hooks と feature-gate、
+成果は振る舞いのテストと `docs/decisions/` と policy、フィードバックは人間がマージした次の cycle である。
+監査の主体は親である。モデルは grok-4.7-xhigh。Uber の Gateway や艦隊は置かない。feature-gate は OPA のテスト、契約の実行、レビュー上限、作業ログ、要件か設計の入出力を実行する。`features/` `src/` `app/` `apps/` の差分は振る舞いのテストと `tsc --noEmit`、`crates/` は `cargo test` を見る。正本へは書かない。
 
 図は [`docs/architecture/`](docs/architecture/) のアーキテクチャ概要。実線は実行、破線は条件付きか判定のみ。編集する正は同ディレクトリの mermaid（[`review-overview.mmd`](docs/architecture/review-overview.mmd) ほか）。README には画像だけを出す。
 
@@ -75,7 +75,7 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 ### 監査
 
 受付 → 計画確認 → 重ならないスライスは同時、重なるファイルは親 → 契約と feature-gate → 公開。完成は 1 本の PR。
-必須の辺は無い。検証用の subagent は出さない。
+辺は置かない。遷移は feature-gate と hook にある。検証用の subagent は出さない。
 feature-gate は判定であり、正本へは書かない。正本へ入るのは人間マージだけ。
 
 ![監査](docs/architecture/audit-overview.gif)
@@ -84,13 +84,13 @@ feature-gate は判定であり、正本へは書かない。正本へ入るの�
 
 席と強制の層。子へ渡すのは packet だけ。会話履歴と `docs/learnings.md` の全文は継がない。
 hooks を踏むのは実装の commit。feature-gate は判定であり正本へは書かない。
-`packet.canon` の deny は `cycle-record` が dispatch を書くときに評価する。
+`packet.canon` の deny は `cycle-record` が dispatch を書くときに評価する。差分が canon のパスを含むとき、その dispatch の stay は拒否する。被覆率にはしない。
 
 ![ランタイム](docs/architecture/runtime-overview.gif)
 
 ### 再起的自己改善
 
-人間のマージが点火する。cycle-after-merge は承認を記録し、入場が通るとき次の cycle を開く。記録はマージ先へ直接載る。記録用の PR は開かない。開いた `cycle/` の PR があるあいだは次周を開かない。Feature 票は作らない。エージェントは自動起動しない。正本に残るのは `docs/decisions` と `features/<slug>/` だけ。
+人間のマージが点火する。cycle-after-merge は承認を記録し、入場が通るとき次の cycle を開く。入場は、承認があること、開いている `cycle/` の PR が無いこと、未処理の followup が無いことである。省略率は見ない。記録はマージ先へ直接載る。記録用の PR は開かない。Feature 票は作らない。エージェントは自動起動しない。正本に残るのは `docs/decisions` と `features/<slug>/` だけ。
 
 ![再起的自己改善](docs/architecture/self-improve-flow.gif)
 
@@ -103,8 +103,8 @@ docs/decisions/   人の判断
 docs/GLOSSARY.md  用語。ここに無い名前は作らない
 docs/learnings.md 実行のメモ
 cycle/            cycle の記録と席のピン
-policy/           OPA（ゲートと cycle）
-scripts/          feature-gate / cycle-* / githooks / commit-msg
+policy/           OPA。テスト、パス分類、マージ後の入場、dispatch の deny
+scripts/          feature-gate、cycle-after-merge、cycle-record、githooks
 ```
 
 プロダクトの始め方は [TEMPLATE.md](TEMPLATE.md) の「プロダクトを始める」。人の判断は [`docs/decisions/`](docs/decisions/)。
