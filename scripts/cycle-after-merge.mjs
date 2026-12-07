@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 人間が作業の PR をマージしたあと: 承認を記録し、3指標を測り、必要なら次 cycle を追記する。
+ * 人間が作業の PR をマージしたあと: 承認を記録し、入場が通るとき次 cycle を追記する。
  * 記録用の PR は開かない。枝が cycle/ のマージでは、承認も次周も書かない。
  * 同じ merge_sha と PR 番号は二度書かない。
  * エージェントは起動しない（ADR 0033）。上限は policy/cycle.rego。
@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureOpa } from './ensure-opa.mjs';
-import { computeMetrics, foldCycle, latestOpenCycle, nextCycleId } from './lib/cycle-metrics.mjs';
+import { latestOpenCycle, nextCycleId } from './lib/cycle-metrics.mjs';
 
 const ROOT = process.env.HARNESS_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
 const FEATURES = join(ROOT, 'knowledge', 'features');
@@ -114,9 +114,6 @@ if (
 }
 const rawCycle = process.env.CYCLE_ID || latestOpenCycle(evs);
 const cycleId = CYCLE_RE.test(rawCycle) ? rawCycle : 'C-0001';
-const required = JSON.parse(readFileSync(join(ROOT, 'cycle/required-cycle.json'), 'utf8'));
-const folded = foldCycle(evs, cycleId);
-const metrics = computeMetrics(required, folded);
 const pending = pendingFeatures();
 const followups = pendingFollowups();
 const openPr = openCyclePrExists();
@@ -126,13 +123,7 @@ const deny = evalDeny({
 	current_cycle: { human_approved: humanApproved },
 	open_cycle_pr: openPr,
 	pending_features: pending,
-	pending_followups: followups,
-	metrics: {
-		node_skip_rate: metrics.node_skip_rate,
-		edge_skip_rate: metrics.edge_skip_rate,
-		state_integrity: metrics.state_integrity,
-		has_failed: metrics.has_failed
-	}
+	pending_followups: followups
 });
 
 const rec = {
@@ -144,7 +135,7 @@ const rec = {
 };
 
 const recurse = deny.length === 0;
-console.log(JSON.stringify({ cycle: cycleId, metrics, pending, followups, openPr, deny, recurse }, null, 2));
+console.log(JSON.stringify({ cycle: cycleId, pending, followups, openPr, deny, recurse }, null, 2));
 
 if (dryRun) process.exit(0);
 

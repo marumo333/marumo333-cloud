@@ -33,7 +33,6 @@ definition_of_done:
   - screen_artifact # 画面差分は cycle/runtime-verify.jsonl の実在するスクリーンショットか録画。code-review と security-reviewer は毎タスクでは起動しない
   - plan_confirm_if_fanout
   - learnings_appended
-  - cycle_skills_recorded # 必須 skill の used/skipped（ADR 0039）
   - commit_hook_and_ja_conventional # pre-commit 必須・主語は日本語 prefix（ADR 0042）
 
 naming:

@@ -17,10 +17,9 @@ function run(env, args = []) {
 	});
 }
 
-test('strict は再起の入場に渡さない', () => {
+test('省略率は再起の入場に渡さない', () => {
 	const src = readFileSync(join(ROOT, 'scripts/cycle-after-merge.mjs'), 'utf8');
-	assert.match(src, /node_skip_rate: metrics\.node_skip_rate/);
-	assert.doesNotMatch(src, /strict/);
+	assert.doesNotMatch(src, /node_skip_rate|edge_skip_rate|state_integrity|computeMetrics/);
 });
 
 test('記録用の枝は承認も次周も書かない', () => {

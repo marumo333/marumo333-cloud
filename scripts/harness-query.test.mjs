@@ -4,7 +4,6 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { computeMetrics, foldCycle } from './lib/cycle-metrics.mjs';
 import {
 	PACKET_MAX_BYTES,
 	addedDiffText,

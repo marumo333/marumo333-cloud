@@ -28,7 +28,7 @@
 | `scripts/contract-check.mjs` | `0e2420f25e28` |
 | `cycle/required-cycle.json` | `6f9691c49e0f` |
 
-`required-cycle.json` の `edges` は空である。skill の文章は前後を書いている。機械のグラフに辺は無い。
+調査時点の `required-cycle.json` の `edges` は空だった。skill の文章は前後を書いていた。機械のグラフに辺は無かった。この空の辺と、合否に使っていなかった省略率は [[0052]] で外した。
 
 契約ディレクトリにある実行対象は、テンプレートの `clamp` だけである。製品の入出力を表す契約行は、5リポジトリとも無い。
 
@@ -100,7 +100,7 @@ Chigaeshinon の `.cursor/skills` は、ハーネスの skill ファイルが無
 
 ### 辺が無い
 
-`cycle/required-cycle.json` は5リポジトリとも同じ blob で、`edges` は空である。commit がゲートを呼ぶ、作業ログの続きが push を止める、レビューマーカーが push と `gh pr create` を止める、という遷移は hook とゲートの中にある。skill から skill への機械の辺は無い。`beforeShellExecution` は、そのコマンドの許可と拒否だけである（`docs/decisions/0048-uber-code-mode.md`）。hook は次の skill を起動しない。
+調査時点の `cycle/required-cycle.json` は5リポジトリとも同じ blob で、`edges` は空だった。commit がゲートを呼ぶ、作業ログの続きが push を止める、レビューマーカーが push と `gh pr create` を止める、という遷移は hook とゲートの中にある。skill から skill への機械の辺は無い。テンプレートの空の辺は [[0052]] で外した。`beforeShellExecution` は、そのコマンドの許可と拒否だけである（`docs/decisions/0048-uber-code-mode.md`）。hook は次の skill を起動しない。
 
 設計の文を実装へ渡す遷移は、hook で skill を起動する形には乗らない。ゲートがこれを見る。作業ログに要件か設計の行を足した commit は、同じ木の `contracts/*.contract.ts` に、親の木に無かった振る舞い行が要る。行には `args` と、`returns` か `throws` が要る。親に既にある行と同じ本文の複製は、新しい入出力に数えない。空の `behaviors` は契約検査が失敗する。`features/<slug>/` の `*.test.mjs` は、slug 名のファイル以外も実行する。`apps/` は型と画面検証の対象、`crates/` は `cargo test` の対象である。
 

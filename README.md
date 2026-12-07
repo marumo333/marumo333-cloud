@@ -21,7 +21,7 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 - 席: 親は grok-4.7-xhigh。検証は親が契約と feature-gate を実行する。検証用の subagent は出さない
 - 機能の正本は `features/<slug>/` の振る舞いとテスト。機能ごとに ADR、レビュー、proposed、admitted は作らない
 - ゲート: OPA `node scripts/feature-gate.mjs`（自己改善ループそのものではない）
-- 管理: skill の使用/省略を `cycle/` に書き、ノード / 辺 / 状態の3指標で計る
+- 管理: 人間のマージが承認を `cycle/events.jsonl` に載せ、次の周を開く。skill の省略率では決めない
 - 再起: 人間が作業の PR をマージすると承認をマージ先へ直接載せる。入場が通れば次の cycle が開く。記録用の PR は開かない。Feature 票は開かない。エージェントは自動起動しない
 - パッケージ: pnpm（[ADR 0041](docs/decisions/0041-pnpm-package-manager.md)）
 - commit: hook 必須。主語は `feat:` / `fix:` / `docs:` 等 + 日本語（[ADR 0042](docs/decisions/0042-always-on-precommit-ja-conventional.md)）

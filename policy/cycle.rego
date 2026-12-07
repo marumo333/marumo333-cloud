@@ -25,17 +25,6 @@ has_pending if is_number(input.pending_features)
 
 has_pending_followups if is_number(input.pending_followups)
 
-has_failed if input.metrics.has_failed == true
-
-has_failed if input.metrics.has_failed == false
-
-has_metrics if {
-	is_number(input.metrics.node_skip_rate)
-	is_number(input.metrics.edge_skip_rate)
-	is_number(input.metrics.state_integrity)
-	has_failed
-}
-
 deny contains "action は open_next" if not has_action
 
 deny contains "current_cycle.human_approved は真偽値" if {
@@ -58,11 +47,6 @@ deny contains "pending_followups は数値" if {
 	not has_pending_followups
 }
 
-deny contains "metrics の skip/integrity/has_failed が必要" if {
-	input.action == "open_next"
-	not has_metrics
-}
-
 deny contains "現サイクルの human_approved なしでは次周を開けない" if {
 	input.action == "open_next"
 	has_human_approved
@@ -79,4 +63,4 @@ deny contains "未処理の cycle-followup Feature があるので再起しな�
 	input.pending_followups > 0
 }
 
-# 人間がマージした周は、省略が無くても次周を開く。1マージで1周。
+# 次周は承認、開いている cycle PR、未処理 followup で決める。1マージで1周。
