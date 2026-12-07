@@ -28,3 +28,6 @@
 {"kind":"progress","left":["自己レビュー","検証"]}
 {"kind":"done","left":[]}
 {"kind":"self-review","sha256":"9f9246a07608adf8e4636466ca03f1e015c5ba719df39d2a5671ea78aed5ca1c","fix":0,"pass":1,"left":[]}
+{"kind":"self-review","sha256":"d0d80234bf3e6bf027e50e75dc311bcc5402e6c71ce73108e542f1150280cd85","fix":0,"pass":1,"left":[]}
+{"kind":"self-review","sha256":"49922eca32f9b36021307e94ad3d38f0628066e32784751e03e7f8754b9c8dbc","fix":0,"pass":1,"left":[]}
+{"kind":"self-review","sha256":"c65f823918ec9cee2d78475e26a47536ff16c55e9ca1fab4e6ff31d2ef36b42d","fix":0,"pass":1,"left":[]}

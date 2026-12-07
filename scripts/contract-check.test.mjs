@@ -21,6 +21,17 @@ test('戻り値の型が契約と違う実装は型検査で落ちる', async ()
 	assert.match(result.errors.join('\n'), /not assignable/);
 });
 
+test('振る舞いが空の契約は落ちる', async () => {
+	const root = fixture({
+		'scripts/lib/bad.ts': `import type { Bad } from '../../contracts/bad.contract.ts'\nexport const bad: Bad = () => 1\n`,
+		'contracts/bad.contract.ts': `export type Bad = () => number\nimport { bad } from '../scripts/lib/bad.ts'\nconst _checked: Bad = bad\nvoid _checked\nexport const target = { module: '../scripts/lib/bad.ts', exportName: 'bad' } as const\nexport const behaviors: Array<{ args: []; returns: number }> = []\n`,
+		'contracts/tsconfig.json': tsconfig()
+	});
+	const result = await checkContracts(root);
+	assert.equal(result.ok, false);
+	assert.match(result.errors.join('\n'), /振る舞いが空/);
+});
+
 test('型が合っても振る舞いの出力が違えば落ちる', async () => {
 	const root = fixture({
 		'scripts/lib/bad.ts': `import type { Bad } from '../../contracts/bad.contract.ts'\nexport const bad: Bad = () => 2\n`,

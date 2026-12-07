@@ -8,9 +8,11 @@ import { secretWriteMessage } from './secret-write.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export function productTypecheckPlan(root, exists = existsSync) {
-	const tree = ['src', 'app'].find((rel) => exists(join(root, rel)));
+	const tree = ['src', 'app', 'apps'].find((rel) => exists(join(root, rel)));
 	if (!tree) return null;
-	const config = ['tsconfig.json', 'src/tsconfig.json', 'app/tsconfig.json'].find((rel) => exists(join(root, rel)));
+	const config = ['tsconfig.json', 'src/tsconfig.json', 'app/tsconfig.json', 'apps/tsconfig.json'].find((rel) =>
+		exists(join(root, rel))
+	);
 	if (!config) {
 		return { ok: false, message: '[pre-commit] プロダクトの tsconfig が無い。型は tsc --noEmit で見る。' };
 	}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * OPA の検査と契約、レビュー上限、プロダクト差分。Feature 票は使わない。
- * canon はハーネスの正本。features/ src/ app/ は product_path で振る舞いのテストと型を見る。
+ * canon はハーネスの正本。features/ src/ app/ apps/ crates/ は product_path。
  * 子スクリプトは import.meta.url の隣。policy と契約と events の根は HARNESS_ROOT。
  */
 import { execFileSync } from 'node:child_process';
@@ -10,7 +10,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ensureOpa } from './ensure-opa.mjs';
 import { runCheckBehavior } from './check-behavior.mjs';
-import { checksForProductPaths } from './lib/product-diff.mjs';
+import { designBehaviorGapAt } from './lib/design-behavior.mjs';
+import { checksForProductPaths, runCrateTests } from './lib/product-diff.mjs';
 import { assessProcedure, evalProductPaths, listDiffPaths } from './lib/packet-policy.mjs';
 import { screenGap } from './lib/runtime-verify.mjs';
 import { workGapAt } from './lib/work-log.mjs';
@@ -134,7 +135,7 @@ function assertPolicyIsolation() {
 }
 
 function runProductTypes(gateLayout) {
-	const config = ['tsconfig.json', 'src/tsconfig.json', 'app/tsconfig.json'].find((rel) =>
+	const config = ['tsconfig.json', 'src/tsconfig.json', 'app/tsconfig.json', 'apps/tsconfig.json'].find((rel) =>
 		existsSync(join(gateLayout.dataRoot, rel))
 	);
 	if (!config) fail('プロダクトの tsconfig が無い。型は tsc --noEmit で見る');
@@ -164,7 +165,7 @@ function runProductDiff(gateLayout) {
 		fail(`プロダクト差分の評価が失敗: ${e.message || e}`);
 	}
 	const plan = checksForProductPaths(product);
-	if (!plan.behavior && !plan.types) {
+	if (!plan.behavior && !plan.types && !plan.crates) {
 		console.log('[feature-gate] プロダクト差分は無い');
 		return;
 	}
@@ -177,6 +178,11 @@ function runProductDiff(gateLayout) {
 		}
 	}
 	if (plan.types) runProductTypes(gateLayout);
+	if (plan.crates) {
+		const crate = runCrateTests(gateLayout.dataRoot);
+		for (const line of crate.lines) console.log(line);
+		if (!crate.ok) fail('crates のテストが失敗');
+	}
 }
 
 function runOpaTest() {
@@ -233,6 +239,15 @@ if (import.meta.url === entry) {
 		fail(`作業ログを読めない: ${e.message || e}`);
 	}
 	if (left.length) fail(`続きがある: ${left.join(', ')}。node scripts/work-log.mjs resume`);
+	let design;
+	try {
+		design = designBehaviorGapAt(layout.dataRoot);
+	} catch (e) {
+		fail(`設計の入出力を読めない: ${e.message || e}`);
+	}
+	if (design.length) {
+		fail(`${design.join(', ')}。contracts/*.contract.ts の behaviors に、この commit の入出力を書く`);
+	}
 
 	console.log('[feature-gate] 成功');
 }

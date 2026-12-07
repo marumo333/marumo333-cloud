@@ -25,6 +25,7 @@ test('差分は画面、コマンド、散文に分かれる', () => {
 	assert.equal(isScreenPath('src/App.vue'), true);
 	assert.equal(isScreenPath('public/index.html'), true);
 	assert.equal(isScreenPath('verify-env/index.html'), true);
+	assert.equal(isScreenPath('apps/web/page.tsx'), true);
 	assert.equal(isScreenPath('src/lib/parse.ts'), false);
 	assert.equal(isScreenPath('docs/readme.css'), false);
 	assert.equal(runtimeKind(['docs/learnings.md', 'AGENTS.md']), 'prose');

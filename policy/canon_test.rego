@@ -45,6 +45,8 @@ test_product_paths_are_outside_canon if {
 	canon.product_path("features/demo/requirements.md")
 	canon.product_path("src/main.ts")
 	canon.product_path("app/page.tsx")
+	canon.product_path("apps/web/page.tsx")
+	canon.product_path("crates/core/src/lib.rs")
 	not canon.product_path("scripts/feature-gate.mjs")
 	not canon.product_path("docs/learnings.md")
 }

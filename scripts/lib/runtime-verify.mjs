@@ -4,10 +4,10 @@ import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { listDiffPaths } from './packet-policy.mjs';
 
-const SCREEN_ROOTS = ['app/', 'src/', 'public/', 'verify-env/'];
+const SCREEN_ROOTS = ['app/', 'apps/', 'src/', 'public/', 'verify-env/'];
 const SCREEN_EXT = /\.(?:tsx|jsx|vue|svelte|css|html)$/i;
 const ARTIFACT_EXT = /\.(?:png|webp|jpe?g|gif|mp4|webm)$/i;
-const COMMAND_PREFIXES = ['scripts/', 'policy/', 'contracts/', 'features/', 'src/', 'app/', '.github/workflows/'];
+const COMMAND_PREFIXES = ['scripts/', 'policy/', 'contracts/', 'features/', 'src/', 'app/', 'apps/', 'crates/', '.github/workflows/'];
 const COMMAND_FILES = new Set(['package.json', 'pnpm-lock.yaml']);
 
 function normalizePath(p) {
