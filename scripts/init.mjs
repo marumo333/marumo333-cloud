@@ -137,7 +137,7 @@ export function planInit(root) {
 	};
 }
 
-const CYCLE_KEEP = new Set(['required-cycle.json', 'model-routing.yaml', 'code-quality.yaml', 'events.jsonl']);
+const CYCLE_KEEP = new Set(['required-cycle.json', 'model-routing.yaml', 'events.jsonl']);
 const DOCS_KEEP = new Set(['learnings.md', 'multi-agent-and-pins.md', 'GLOSSARY.md']);
 
 function relPath(root, abs) {

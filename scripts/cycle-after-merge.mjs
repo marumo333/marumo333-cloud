@@ -6,14 +6,13 @@
  * エージェントは起動しない（ADR 0033）。上限は policy/cycle.rego。
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureOpa } from './ensure-opa.mjs';
 import { latestOpenCycle, nextCycleId } from './lib/cycle-metrics.mjs';
 
 const ROOT = process.env.HARNESS_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
-const FEATURES = join(ROOT, 'knowledge', 'features');
 const EVENTS = join(ROOT, 'cycle', 'events.jsonl');
 const POLICY = process.env.OPA_POLICY_DIR || join(ROOT, 'policy');
 const CYCLE_RE = /^C-\d{4}$/;
@@ -46,24 +45,6 @@ function events() {
 		}
 	}
 	return out;
-}
-
-function pendingFeatures() {
-	if (!existsSync(FEATURES)) return 0;
-	return readdirSync(FEATURES).filter((n) => {
-		if (!/^F-\d{4}-.+\.ya?ml$/.test(n)) return false;
-		const text = readFileSync(join(FEATURES, n), 'utf8');
-		return /^\s*status:\s*(proposed|admitted|in_progress)\s*$/m.test(text);
-	}).length;
-}
-
-function pendingFollowups() {
-	if (!existsSync(FEATURES)) return 0;
-	return readdirSync(FEATURES).filter((n) => {
-		if (!/^F-\d{4}-cycle-followup\.ya?ml$/.test(n)) return false;
-		const text = readFileSync(join(FEATURES, n), 'utf8');
-		return /^\s*status:\s*(proposed|admitted|in_progress)\s*$/m.test(text);
-	}).length;
 }
 
 function evalDeny(input) {
@@ -114,16 +95,12 @@ if (
 }
 const rawCycle = process.env.CYCLE_ID || latestOpenCycle(evs);
 const cycleId = CYCLE_RE.test(rawCycle) ? rawCycle : 'C-0001';
-const pending = pendingFeatures();
-const followups = pendingFollowups();
 const openPr = openCyclePrExists();
 
 const deny = evalDeny({
 	action: 'open_next',
 	current_cycle: { human_approved: humanApproved },
-	open_cycle_pr: openPr,
-	pending_features: pending,
-	pending_followups: followups
+	open_cycle_pr: openPr
 });
 
 const rec = {
@@ -135,7 +112,7 @@ const rec = {
 };
 
 const recurse = deny.length === 0;
-console.log(JSON.stringify({ cycle: cycleId, pending, followups, openPr, deny, recurse }, null, 2));
+console.log(JSON.stringify({ cycle: cycleId, openPr, deny, recurse }, null, 2));
 
 if (dryRun) process.exit(0);
 

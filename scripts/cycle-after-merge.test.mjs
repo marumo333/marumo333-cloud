@@ -19,7 +19,7 @@ function run(env, args = []) {
 
 test('省略率は再起の入場に渡さない', () => {
 	const src = readFileSync(join(ROOT, 'scripts/cycle-after-merge.mjs'), 'utf8');
-	assert.doesNotMatch(src, /node_skip_rate|edge_skip_rate|state_integrity|computeMetrics/);
+	assert.doesNotMatch(src, /node_skip_rate|edge_skip_rate|state_integrity|computeMetrics|pending_features|pending_followups/);
 });
 
 test('記録用の枝は承認も次周も書かない', () => {

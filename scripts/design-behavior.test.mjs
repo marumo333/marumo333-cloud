@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { behaviorRows, designBehaviorGaps } from './lib/design-behavior.mjs';
+import { parentSatisfies } from './lib/parent-satisfies.mjs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const ROW = '{ args: [11, 0, 10], returns: 10 }';
 const CONTRACT = `export const behaviors = [\n\t${ROW},\n];\n`;
@@ -67,6 +72,36 @@ test('既存の振る舞い行の複製は新しい入出力にならない', ()
 			afterContracts: [doubled]
 		}),
 		['設計の入出力が契約に無い']
+	);
+});
+
+test('親の実装がすでに満たす行は、新しい入出力にならない', async () => {
+	const hit = await parentSatisfies(ROOT, 'HEAD', 'scripts/lib/clamp.ts', 'clamp', {
+		args: [5, 0, 10],
+		returns: 5
+	});
+	const miss = await parentSatisfies(ROOT, 'HEAD', 'scripts/lib/clamp.ts', 'clamp', {
+		args: [5, 0, 10],
+		returns: 99
+	});
+	const missing = await parentSatisfies(ROOT, 'HEAD', 'scripts/lib/no-such-module.mjs', 'clamp', {
+		args: [1],
+		returns: 1
+	});
+	assert.equal(hit, 'satisfies');
+	assert.equal(miss, 'misses');
+	assert.equal(missing, 'absent');
+	const row = '{ args: [5, 0, 10], returns: 5 }';
+	const afterLog = `${JSON.stringify({ kind: 'decided', what: '設計', left: ['実装'] })}\n`;
+	assert.deepEqual(
+		designBehaviorGaps({
+			beforeLog: '',
+			afterLog,
+			beforeContracts: ['export const behaviors = [];\n'],
+			afterContracts: [`export const behaviors = [\n\t${row},\n];\n`],
+			satisfiedByParent: [row]
+		}),
+		['親の実装がすでにこの入出力を満たす']
 	);
 });
 

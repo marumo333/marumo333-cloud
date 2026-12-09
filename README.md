@@ -21,7 +21,7 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 - 席: 親は grok-4.7-xhigh。検証は親が契約と feature-gate を実行する。検証用の subagent は出さない
 - 機能の正本は `features/<slug>/` の振る舞いとテスト。機能ごとに ADR、レビュー、proposed、admitted は作らない
 - ゲート: `node scripts/feature-gate.mjs`。OPA は policy のテスト、差分パスの分類、マージ後の入場、dispatch の deny を評価する。契約の入出力と作業ログは Node が見る。自己改善ループそのものではない
-- 管理: 人間のマージが承認を `cycle/events.jsonl` に載せる。次の周は、承認があること、開いている `cycle/` の PR が無いこと、未処理の followup が無いことで開く。省略率は見ない
+- 管理: 人間のマージが承認を `cycle/events.jsonl` に載せる。次の周は、承認があることと、開いている `cycle/` の PR が無いことで開く。省略率と Feature 件数は見ない
 - 再起: 人間が作業の PR をマージすると承認をマージ先へ直接載せる。入場が通れば次の cycle が開く。記録用の PR は開かない。Feature 票は開かない。エージェントは自動起動しない
 - パッケージ: pnpm（[ADR 0041](docs/decisions/0041-pnpm-package-manager.md)）
 - commit: hook 必須。主語は `feat:` / `fix:` / `docs:` 等 + 日本語（[ADR 0042](docs/decisions/0042-always-on-precommit-ja-conventional.md)）
@@ -90,7 +90,7 @@ hooks を踏むのは実装の commit。feature-gate は判定であり正本へ
 
 ### 再起的自己改善
 
-人間のマージが点火する。cycle-after-merge は承認を記録し、入場が通るとき次の cycle を開く。入場は、承認があること、開いている `cycle/` の PR が無いこと、未処理の followup が無いことである。省略率は見ない。記録はマージ先へ直接載る。記録用の PR は開かない。Feature 票は作らない。エージェントは自動起動しない。正本に残るのは `docs/decisions` と `features/<slug>/` だけ。
+人間のマージが点火する。cycle-after-merge は承認を記録し、入場が通るとき次の cycle を開く。入場は、承認があることと、開いている `cycle/` の PR が無いことである。省略率と Feature 件数は見ない。記録はマージ先へ直接載る。記録用の PR は開かない。Feature 票は作らない。エージェントは自動起動しない。正本に残るのは `docs/decisions` と `features/<slug>/` だけ。
 
 ![再起的自己改善](docs/architecture/self-improve-flow.gif)
 

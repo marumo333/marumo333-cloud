@@ -18,8 +18,6 @@ canon_path(p) if p == "cycle/required-cycle.json"
 
 canon_path(p) if p == "cycle/model-routing.yaml"
 
-canon_path(p) if p == "cycle/code-quality.yaml"
-
 canon_path(p) if p == "AGENTS.md"
 
 canon_path(p) if startswith(p, "docs/decisions/")
