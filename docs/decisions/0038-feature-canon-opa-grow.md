@@ -1,6 +1,7 @@
 # ADR 0038: 自己改善の正本は Feature、入場は OPA
 
-- 状態: 受理
+- 状態: 受理（改正: [[0053]]）
+- 改正注記: Feature 票と空の `policy/learned/` は、開発ごとの実装を落とさない。枠は外した（[[0053]]）。決定本文の起票と learned 蓄積は履歴。
 - 日付: 2026-08-14
 - 背景: 自己成長ループ（reflect → learnings → harness-grow → skill/ADR/criteria）は文書と
   リマインダ hook としては存在する。しかし **作業項目の正本が無い**。内省は `learnings.md` に

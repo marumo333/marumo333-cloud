@@ -16,7 +16,6 @@ test_scripts_and_hooks_are_canon if {
 	canon.canon_path(".cursor/hooks/block-env-read.mjs")
 	canon.canon_path("cycle/required-cycle.json")
 	canon.canon_path("cycle/model-routing.yaml")
-	canon.canon_path("cycle/code-quality.yaml")
 	canon.canon_path(".github/workflows/feature-gate.yml")
 }
 
@@ -25,6 +24,7 @@ test_learnings_and_benchmarks_are_not_canon if {
 	not canon.canon_path("knowledge/features/F-0001.yaml")
 	not canon.canon_path("docs/learnings.md")
 	not canon.canon_path("cycle/events.jsonl")
+	not canon.canon_path("cycle/code-quality.yaml")
 	not canon.canon_path(".claude/AGENTS.md")
 	not canon.canon_path(".codex/hooks.json")
 	not canon.canon_path(".agents/skills")

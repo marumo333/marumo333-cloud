@@ -238,7 +238,7 @@ test('プロダクトの remote は cycle と docs を空の周に戻す', () =>
 	assert.equal(readFileSync(join(dir, 'cycle/events.jsonl'), 'utf8'), FRESH_EVENTS);
 	assert.equal(readFileSync(join(dir, 'cycle/required-cycle.json'), 'utf8'), '残す\n');
 	assert.equal(readFileSync(join(dir, 'cycle/model-routing.yaml'), 'utf8'), '残す\n');
-	assert.equal(readFileSync(join(dir, 'cycle/code-quality.yaml'), 'utf8'), '残す\n');
+	assert.equal(existsSync(join(dir, 'cycle/code-quality.yaml')), false);
 	assert.equal(existsSync(join(dir, 'cycle/packets/.gitkeep')), true);
 	assert.equal(existsSync(join(dir, 'cycle/packets/C-0024.json')), false);
 	assert.equal(existsSync(join(dir, 'cycle/stray.log')), false);

@@ -110,11 +110,6 @@ function assertResolvedNamespaces() {
 		}
 	}
 	for (const [name, files] of Object.entries(ns)) {
-		if (name.startsWith('data.learned.')) {
-			const leaked = (files || []).map(relToPolicy).filter((rel) => !rel.startsWith('learned/'));
-			if (leaked.length) fail(`learned 名前空間 ${name} が learned/ 外: ${JSON.stringify(leaked)}`);
-			continue;
-		}
 		if (RESOLVED_NS[name]) continue;
 		fail(`未知の名前空間 ${name}: ${JSON.stringify(files)}`);
 	}
@@ -127,7 +122,7 @@ function assertPolicyIsolation() {
 		if (FORBIDDEN_LEARNED_BUILTIN.test(text)) {
 			fail(`policy/${rel} は http.send / opa.runtime / net.lookup_ip_addr / io.jwt を使えない`);
 		}
-		if (!rel.startsWith('learned/') && !PACKAGE_HOME_FILES.has(rel)) {
+		if (!PACKAGE_HOME_FILES.has(rel)) {
 			fail(`policy/${rel} は許可された正本ファイルではない`);
 		}
 	});
@@ -246,7 +241,10 @@ if (import.meta.url === entry) {
 		fail(`設計の入出力を読めない: ${e.message || e}`);
 	}
 	if (design.length) {
-		fail(`${design.join(', ')}。contracts/*.contract.ts の behaviors に、この commit の入出力を書く`);
+		const hint = design.includes('設計の入出力が契約に無い')
+			? '。contracts/*.contract.ts の behaviors に、この commit の入出力を書く'
+			: '';
+		fail(`${design.join('、')}${hint}`);
 	}
 
 	console.log('[feature-gate] 成功');

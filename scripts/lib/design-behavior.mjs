@@ -1,5 +1,7 @@
-/** 要件か設計を足した commit は、契約の新しい振る舞い行を同じ木に持つ。 */
-import { execFileSync } from 'node:child_process';
+/** 要件か設計を足した commit は、契約の新しい振る舞い行を同じ木に持つ。親の実装がすでに満たす行は新しい入出力にしない。 */
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { parseWorkLog, WORK_LOG } from './work-log.mjs';
 
 /**
@@ -147,6 +149,8 @@ export function designBehaviorGaps(input) {
 	);
 	if (behaviors.length === 0) return ['設計の入出力が契約に無い'];
 	if (behaviors.some((row) => !behaviorRowOk(row))) return ['契約の振る舞い行に args と returns か throws が無い'];
+	const hits = new Set(input.satisfiedByParent || []);
+	if (behaviors.some((row) => hits.has(row))) return ['親の実装がすでにこの入出力を満たす'];
 	return [];
 }
 
@@ -197,7 +201,7 @@ function showPath(root, rev, path) {
  * @param {string} root
  * @param {string} rev
  */
-function contractTexts(root, rev) {
+function contractFiles(root, rev) {
 	const listed = gitText(root, ['ls-tree', '-r', '--name-only', rev]);
 	if (listed == null) return [];
 	return listed
@@ -205,7 +209,70 @@ function contractTexts(root, rev) {
 		.map((line) => line.trim())
 		.filter((path) => path.startsWith('contracts/') && path.endsWith('.contract.ts'))
 		.sort()
-		.map((path) => showPath(root, rev, path));
+		.map((path) => ({ path, text: showPath(root, rev, path) }));
+}
+
+/**
+ * @param {string} source
+ */
+function contractTarget(source) {
+	const module = source.match(/module:\s*['"]([^'"]+)['"]/);
+	const exportName = source.match(/exportName:\s*['"]([^'"]+)['"]/);
+	if (!module || !exportName) return null;
+	return { module: module[1], exportName: exportName[1] };
+}
+
+/**
+ * @param {string} contractPath
+ * @param {string} spec
+ */
+function moduleRel(contractPath, spec) {
+	const stack = contractPath.split('/').slice(0, -1);
+	for (const part of spec.split('/')) {
+		if (part === '..') stack.pop();
+		else if (part !== '.' && part !== '') stack.push(part);
+	}
+	return stack.join('/');
+}
+
+/**
+ * @param {string} row
+ */
+function rowValue(row) {
+	try {
+		const value = runInNewContext(`(${row})`, Object.create(null), { timeout: 200 });
+		if (!value || typeof value !== 'object' || !Array.isArray(value.args)) return null;
+		/** @type {{ args: unknown[], returns?: unknown, throws?: string }} */
+		const out = { args: value.args };
+		if (Object.hasOwn(value, 'returns')) out.returns = value.returns;
+		if (Object.hasOwn(value, 'throws')) out.throws = value.throws;
+		return out;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * @param {string} root
+ * @param {string} rev
+ * @param {string} moduleRelPath
+ * @param {string} exportName
+ * @param {{ args: unknown[], returns?: unknown, throws?: string }} behavior
+ */
+function parentVerdict(root, rev, moduleRelPath, exportName, behavior) {
+	const runner = fileURLToPath(new URL('./parent-satisfies.mjs', import.meta.url));
+	const ran = spawnSync(
+		process.execPath,
+		[
+			'--experimental-strip-types',
+			runner,
+			JSON.stringify({ root, rev, moduleRel: moduleRelPath, exportName, behavior })
+		],
+		{ encoding: 'utf8' }
+	);
+	const word = String(ran.stdout || '').trim();
+	if (word === 'satisfies' || word === 'misses' || word === 'absent' || word === 'unreadable') return word;
+	return 'unreadable';
 }
 
 /**
@@ -221,10 +288,33 @@ export function designBehaviorGapAt(root) {
 	if (!rev) return [];
 	const parent = cached.length ? 'HEAD' : 'HEAD^';
 	const parentRev = hasRev(root, parent) ? parent : '';
-	return designBehaviorGaps({
+	const beforeFiles = parentRev ? contractFiles(root, parentRev) : [];
+	const afterFiles = contractFiles(root, rev);
+	const input = {
 		beforeLog: parentRev ? showPath(root, parentRev, WORK_LOG) : '',
 		afterLog: showPath(root, rev, WORK_LOG),
-		beforeContracts: parentRev ? contractTexts(root, parentRev) : [],
-		afterContracts: contractTexts(root, rev)
-	});
+		beforeContracts: beforeFiles.map((file) => file.text),
+		afterContracts: afterFiles.map((file) => file.text)
+	};
+	const textGaps = designBehaviorGaps(input);
+	if (textGaps.length || !parentRev) return textGaps;
+	/** @type {string[]} */
+	const satisfied = [];
+	for (const after of afterFiles) {
+		const before = beforeFiles.find((file) => file.path === after.path);
+		const added = addedNew(behaviorRows(before?.text || ''), behaviorRows(after.text));
+		if (!added.length) continue;
+		const target = contractTarget(after.text);
+		if (!target) return ['親の実装で入出力を確認できない'];
+		const rel = moduleRel(after.path, target.module);
+		for (const row of added) {
+			const value = rowValue(row);
+			if (!value) return ['親の実装で入出力を確認できない'];
+			const verdict = parentVerdict(root, parentRev, rel, target.exportName, value);
+			if (verdict === 'unreadable') return ['親の実装で入出力を確認できない'];
+			if (verdict === 'satisfies') satisfied.push(row);
+		}
+	}
+	if (!satisfied.length) return [];
+	return designBehaviorGaps({ ...input, satisfiedByParent: satisfied });
 }

@@ -40,4 +40,4 @@ description: 親は grok-4.7-xhigh。検証は契約と feature-gate を親が�
 `brainstorming`(親) → `writing-plans`(親) →
 `plan-confirm`(重ならないスライスの前) → 重ならないスライスは grok-4.7-xhigh で同時、重なるファイルは親が書く → 契約と feature-gate（親が実行）。完成は 1 本の PR。
 
-使ったら `cycle` skill で node/edge を記録する。
+子を出すときの dispatch は `cycle` skill に書く。

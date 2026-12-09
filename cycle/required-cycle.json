@@ -2,7 +2,6 @@
 	"nodes": [
 		{ "id": "skill:harness-api-budget", "kind": "skill", "context_mode": "packet" }
 	],
-	"edges": [],
 	"optional_nodes": [
 		{ "id": "skill:adversarial-review", "kind": "skill", "context_mode": "isolated", "when": "human_asked" },
 		{ "id": "skill:verify", "kind": "skill", "context_mode": "isolated", "when": "retired" },

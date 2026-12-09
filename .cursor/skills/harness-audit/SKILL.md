@@ -11,7 +11,7 @@ description: ハーネス健全性を決定的にスコア化し履歴に記録�
 - 判断の置き場: 人の判断が `docs/decisions/` にあり、実行メモが `docs/learnings.md` にあるか。
 - **席割当の整合（[[0033]] / [[0049]] / [[0051]]）**: `model-routing.yaml` は grok-4.7-xhigh。別の製品スラッグは無い。検証用 subagent は空。AGENTS / skills が verifier や 3体の起動を必須にしていないか。
 - **ハーネス制約（[[0039]] / [[0051]]）**: 席は親。モデルは grok-4.7-xhigh。検証は契約と feature-gate。機能ごとに ADR、レビュー、proposed、admitted は作らない。
-- **cycle 整合（[[0039]]）**: required-cycle の必須ノードが記録され、3指標が出せるか。
+- **cycle 整合（[[0039]] / [[0052]]）**: required-cycle の必須ノードがある。次の周は承認と、開いている cycle の PR で決まる。省略率と Feature 件数は使わない。
 - セキュリティ: hooks が秘密の読取と外部送信を止めているか。
 - 学習: learnings が更新されているか。機能ごとの票は増えていないか。
 - **OPA 整合**: `opa test policy/` が緑。Feature 票は無い。
