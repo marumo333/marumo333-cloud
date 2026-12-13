@@ -24,6 +24,7 @@ Node.js 製のガバナンスハーネス。npm 依存パッケージは無い�
 - 一致行検索の `rg` も同じ。`scripts/ensure-rg.mjs` が ripgrep 15.2.0 の musl バイナリを `.tools/rg` に tarball とバイナリの digest で固定する。PATH の `rg` と `apt-get` は使わない。
 - `scripts/feature-gate.mjs` は末尾で、自分の隣の `contract-check.mjs` と `review-cap-check.mjs` を呼ぶ。policy と契約と `cycle/events.jsonl` の根は `HARNESS_ROOT`（無ければスクリプトの親）。契約は `node_modules/typescript` が要る。CI は `pnpm install` のあと、`origin/main` の `feature-gate.mjs` をチェックアウトへ向ける。`opa test` の policy は PR の `policy/`。tsc は PR の `node_modules` を、展開した scripts の隣に結ぶ。コミット主語の検査も `origin/main` の lint を使う。
 - OPA バイナリの取得には GitHub Releases への外向き通信が必要。初回の `node scripts/feature-gate.mjs` 実行時に遅延ダウンロードされる。
+- 例示、列挙、モデル検査、証明は `pnpm test` が分ける。モデル検査は Java と TLC 2.18、証明は zstd と Lean 4.36.0 である。どちらも Linux amd64 で、digest は `scripts/ensure-tlc.mjs` と `scripts/ensure-lean.mjs` にある。プロダクトの DB は `formal/` の対象ではない。CI は単体テストの前に zstd と Java を入れる。
 
 ### コマンド（lint / test / build / run に相当）
 
