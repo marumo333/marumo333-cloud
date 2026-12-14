@@ -102,6 +102,84 @@ function choiceLabels(entry) {
 }
 
 /**
+ * セッションの1行を、番号か選択肢か自由記述にする。
+ * @param {{ label: string, 推奨?: boolean }[]} choices
+ * @param {string} line
+ */
+export function sessionPick(choices, line) {
+	const text = String(line ?? '').trim();
+	if (!text) throw new Error('選択の入力が空');
+	const labels = choices.map((choice) => choice.label);
+	if (/^[1-9][0-9]*$/.test(text)) {
+		const index = Number(text) - 1;
+		if (!labels[index]) throw new Error('選択の番号が範囲外');
+		return { pick: labels[index], 自由記述: '' };
+	}
+	if (labels.includes(text)) return { pick: text, 自由記述: '' };
+	return { pick: text, 自由記述: text };
+}
+
+/**
+ * @param {string[]} argv
+ */
+export function parseChoiceArgs(argv) {
+	/** @type {{ label: string, 推奨?: boolean }[]} */
+	const choices = [];
+	let recommend = 1;
+	/** @type {string[]} */
+	const paths = [];
+	/** @type {string[] | null} */
+	let existing = null;
+	/** @type {string | undefined} */
+	let pick;
+	for (let i = 0; i < argv.length; i += 1) {
+		const flag = argv[i];
+		const value = argv[i + 1];
+		if (flag === '--choice') {
+			if (typeof value !== 'string' || value.trim() === '') throw new Error('選択は2つ以上');
+			choices.push({ label: value });
+			i += 1;
+		} else if (flag === '--recommend') {
+			const index = Number(value);
+			if (!Number.isInteger(index) || index < 1) throw new Error('推奨は1つ');
+			recommend = index;
+			i += 1;
+		} else if (flag === '--paths') {
+			paths.push(...String(value ?? '').split(',').filter(Boolean));
+			i += 1;
+		} else if (flag === '--existing') {
+			existing = String(value ?? '').split(',').filter(Boolean);
+			i += 1;
+		} else if (flag === '--pick') {
+			pick = value ?? '';
+			i += 1;
+		}
+	}
+	if (choices.length < 2) throw new Error('選択は2つ以上');
+	if (!choices[recommend - 1]) throw new Error('推奨は1つ');
+	choices[recommend - 1]['推奨'] = true;
+	return { choices, paths, existing, pick };
+}
+
+/**
+ * @param {{ choices: { label: string, 推奨?: boolean }[], line: string, paths: string[], existing: string[] }} input
+ */
+export function buildChoiceEntry(input) {
+	const picked = sessionPick(input.choices, input.line);
+	const entry = {
+		kind: 'progress',
+		what: '選択',
+		choices: input.choices,
+		自由記述: picked['自由記述'],
+		pick: picked.pick,
+		paths: input.paths,
+		既存: input.existing
+	};
+	assertWorkEntry(entry);
+	return entry;
+}
+
+/**
  * 選択肢は2つ以上、推奨は1つ、自由記述の欄がある。pick はその label か、自由記述の本文。
  * @param {Record<string, unknown>} entry
  */

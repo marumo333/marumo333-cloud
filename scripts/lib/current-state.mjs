@@ -40,7 +40,7 @@ export function currentFigure(root) {
 
 /** 図のあとに置く、選択の欄。 */
 export function choiceSheet() {
-	return '選択は2つ以上。推奨は1つ。自由記述の欄を置く。paths は今の差分と一致させる。既存は依存と一致させる。\n';
+	return '選択は2つ以上。推奨は1つ。入力は node scripts/work-log.mjs choose の番号か自由記述。paths は今の差分と一致させる。既存は依存と一致させる。\n';
 }
 
 const SOURCE = /\.(?:mjs|js|cjs|ts|tsx|jsx)$/;

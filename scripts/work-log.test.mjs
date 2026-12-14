@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { digestFromEntries, parseTree } from './lib/pr-open.mjs';
-import { appendWork, readWorkLog, resumeLines, workGapAt, workGaps } from './lib/work-log.mjs';
+import { appendWork, buildChoiceEntry, parseChoiceArgs, readWorkLog, resumeLines, sessionPick, workGapAt, workGaps } from './lib/work-log.mjs';
 
 function git(cwd, args) {
 	execFileSync('git', args, { cwd, stdio: 'ignore' });
@@ -134,4 +135,26 @@ test('作業ログはディレクトリへ追記できる', () => {
 	appendWork(dir, { kind: 'decided', what: '設計', left: ['実装'] });
 	assert.match(readWorkLog(dir), /設計/);
 	assert.throws(() => appendWork(dir, { kind: 'note' }), /kind は/);
+});
+
+test('choose のセッションは番号と自由記述を作業ログへ書く', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'choose-'));
+	const script = join(dirname(fileURLToPath(import.meta.url)), 'work-log.mjs');
+	const args = ['choose', '--choice', '番号で進める', '--recommend', '1', '--choice', '止める', '--paths', 'scripts/a.mjs', '--existing', 'scripts/b.mjs'];
+	execFileSync(process.execPath, [script, ...args], { cwd: dir, input: '2\n' });
+	const first = JSON.parse(readWorkLog(dir).trim());
+	assert.equal(first.pick, '止める');
+	assert.equal(first['自由記述'], '');
+	assert.equal(first.choices[0]['推奨'], true);
+	assert.deepEqual(first['既存'], ['scripts/b.mjs']);
+	execFileSync(process.execPath, [script, ...args], { cwd: dir, input: '手で書く\n' });
+	const second = JSON.parse(readWorkLog(dir).trim().split('\n')[1]);
+	assert.equal(second.pick, '手で書く');
+	assert.equal(second['自由記述'], '手で書く');
+	const choices = [{ label: 'A', 推奨: true }, { label: 'B' }];
+	assert.equal(sessionPick(choices, '1').pick, 'A');
+	assert.throws(() => sessionPick(choices, ' '), /選択の入力が空/);
+	assert.throws(() => sessionPick(choices, '9'), /範囲外/);
+	assert.throws(() => parseChoiceArgs(['--choice', 'だけ']), /選択は2つ以上/);
+	assert.equal(buildChoiceEntry({ choices, line: '1', paths: ['scripts/a.mjs'], existing: [] }).what, '選択');
 });

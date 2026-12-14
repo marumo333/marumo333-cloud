@@ -220,7 +220,7 @@ if (import.meta.url === entry) {
 		console.error(currentFigure(layout.dataRoot).trimEnd());
 		console.error(choiceSheet().trimEnd());
 		fail(
-			`人の選択が無い: ${missingChoice.join(', ')}。推奨は1つ、自由記述の欄を置き、既存は依存と一致させる。node scripts/current-state.mjs`
+			`人の選択が無い: ${missingChoice.join(', ')}。推奨は1つ。入力は node scripts/work-log.mjs choose の番号か自由記述。既存は依存と一致させる。`
 		);
 	}
 	let flow;
