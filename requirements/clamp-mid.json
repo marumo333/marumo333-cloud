@@ -1,0 +1,7 @@
+{
+	"id": "clamp-mid",
+	"module": "scripts/lib/clamp.ts",
+	"exportName": "clamp",
+	"args": [5, 0, 10],
+	"returns": 5
+}

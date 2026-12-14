@@ -46,7 +46,7 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 このハーネスは席・ゲート・cycle で回る。入力は人間の依頼と `features/<slug>/` の振る舞い、
 実行は席、token効率化は code-mode と packet、品質ゲートは hooks と feature-gate、
 成果は振る舞いのテストと `docs/decisions/` と policy、フィードバックは人間がマージした次の cycle である。
-監査の主体は親である。モデルは grok-4.7-xhigh。Uber の Gateway や艦隊は置かない。feature-gate は OPA のテスト、契約の実行、レビュー上限、作業ログ、要件か設計の入出力を実行する。`features/` `src/` `app/` `apps/` の差分は振る舞いのテストと `tsc --noEmit`、`crates/` は `cargo test` を見る。正本へは書かない。
+監査の主体は親である。モデルは grok-4.7-xhigh。Uber の Gateway や艦隊は置かない。feature-gate は OPA のテスト、契約の実行、要件オラクル、レビュー上限、作業ログ、要件か設計の入出力を実行する。`features/` `src/` `app/` `apps/` の差分は振る舞いのテストと `tsc --noEmit`、`crates/` は `cargo test` を見る。正本へは書かない。
 
 図は [`docs/architecture/`](docs/architecture/) のアーキテクチャ概要。実線は実行、破線は条件付きか判定のみ。編集する正は同ディレクトリの mermaid（[`review-overview.mmd`](docs/architecture/review-overview.mmd) ほか）。README には画像だけを出す。
 
