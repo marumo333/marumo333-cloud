@@ -32,13 +32,7 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          if git cat-file -e origin/main:scripts/pr-open-check.mjs 2>/dev/null; then
-            tmp="$(mktemp -d)"
-            git archive origin/main scripts | tar -x -C "$tmp"
-            check="${tmp}/scripts/pr-open-check.mjs"
-          else
-            check="scripts/pr-open-check.mjs"
-          fi
+          check="scripts/pr-open-check.mjs"
           if [ -n "${PR_HEAD}" ]; then
             node "$check" --sha "${PR_HEAD}"
           else

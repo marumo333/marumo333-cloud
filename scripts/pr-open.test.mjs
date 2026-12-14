@@ -180,8 +180,12 @@ test('1MB を超える events の差し替えは追記ではない', () => {
 test('pre-push と CI と shell hook がマーカー検査を呼ぶ', () => {
 	assert.match(readFileSync(new URL('./githooks/pre-push', import.meta.url), 'utf8'), /pr-open-check\.mjs" --push/);
 	const workflow = readFileSync(new URL('../.github/workflows/feature-gate.yml', import.meta.url), 'utf8');
-	assert.match(workflow, /pr-open-check\.mjs/);
+	assert.match(workflow, /check="scripts\/pr-open-check\.mjs"/);
 	assert.match(workflow, /PR_HEAD/);
+	const markerAt = workflow.indexOf('PR を開くマーカーを検査する');
+	const markerStep = workflow.slice(markerAt, workflow.indexOf('- name:', markerAt));
+	assert.equal(markerStep.includes('git archive origin/main'), false);
+	assert.match(workflow, /git archive origin\/main scripts/);
 	assert.match(readFileSync(new URL('../.cursor/hooks/pr-open.mjs', import.meta.url), 'utf8'), /guardPrPublish/);
 	assert.match(readFileSync(new URL('../.cursor/hooks.json', import.meta.url), 'utf8'), /pr-open\.mjs/);
 });

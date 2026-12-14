@@ -1442,5 +1442,6 @@
 **失敗 / リスク**
 
 - 要件の日本語と、実行行の returns が食い違うことは、この実行では見ない。
+- `origin/main` のマーカー検査は kind が code-review と security-review の行だけを読む。verify の行があると、その検査は「kind は code-review と security-review だけ」で止まる。マーカーの CI は、チェックアウトの `scripts/pr-open-check.mjs` が3種を見る。feature-gate は main の検査も実行したままである。
 
 
