@@ -36,30 +36,27 @@ test('実装差分は選択の paths に無いと残る', () => {
 	assert.deepEqual(choiceGap(['docs/learnings.md'], ''), []);
 	assert.deepEqual(choiceGap(['scripts/lib/current-state.mjs'], ''), ['scripts/lib/current-state.mjs']);
 	const covered = `${JSON.stringify({
-		kind: 'decided',
+		kind: 'progress',
 		what: '選択',
 		pick: '図と停止',
-		paths: ['scripts/lib/current-state.mjs'],
-		left: ['実装']
+		paths: ['scripts/lib/current-state.mjs']
 	})}\n`;
 	assert.deepEqual(choiceGap(['scripts/lib/current-state.mjs'], covered), []);
 	const emptyPick = `${JSON.stringify({
-		kind: 'decided',
+		kind: 'progress',
 		what: '選択',
 		pick: '   ',
-		paths: ['scripts/lib/current-state.mjs'],
-		left: ['実装']
+		paths: ['scripts/lib/current-state.mjs']
 	})}\n`;
 	assert.deepEqual(choiceGap(['scripts/lib/current-state.mjs'], emptyPick), ['scripts/lib/current-state.mjs']);
 });
 
 test('選択は作業ログに書け、契約の新しい入出力を要求しない', () => {
 	assertWorkEntry({
-		kind: 'decided',
+		kind: 'progress',
 		what: '選択',
 		pick: '図と停止',
-		paths: ['scripts/feature-gate.mjs'],
-		left: ['実装']
+		paths: ['scripts/feature-gate.mjs']
 	});
 	const row = JSON.stringify({
 		kind: 'decided',

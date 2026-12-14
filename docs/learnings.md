@@ -1384,7 +1384,7 @@
 **効いた**
 
 - `node scripts/current-state.mjs` が現状を1枚の図で出す。要件の json と `formal/` があるときだけ、その節を足す。
-- 作業ログの decided で what が選択、pick が空でなく、paths が実装差分を覆う。覆わない `scripts/` `formal/` `policy/` `features/` `src/` `app/` `apps/` `crates/` `contracts/` はゲートが図つきで失敗する。
+- 作業ログの progress で what が選択、pick が空でなく、paths が実装差分を覆う。decided にしない。覆わない `scripts/` `formal/` `policy/` `features/` `src/` `app/` `apps/` `crates/` `contracts/` はゲートが図つきで失敗する。
 - 選択は契約の新しい入出力を要求しない。要件オラクルの実行は変えていない。
 
 **失敗 / リスク**

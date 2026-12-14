@@ -47,7 +47,7 @@ export function choiceGap(diff, workLogText) {
 	if (!need.length) return [];
 	const covered = new Set();
 	for (const row of parseWorkLog(workLogText)) {
-		if (row.kind !== 'decided' || row.what !== '選択') continue;
+		if (row.kind !== 'progress' || row.what !== '選択') continue;
 		if (typeof row.pick !== 'string' || row.pick.trim() === '') continue;
 		if (!Array.isArray(row.paths)) continue;
 		for (const path of row.paths) {

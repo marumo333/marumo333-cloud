@@ -6,7 +6,7 @@ import { EVENTS_LOG, carriedFromEventsAppend, isEventsAppend, treeDigest } from 
 import { SELF_REVIEW_CAP } from './review-disposition.mjs';
 
 export const WORK_LOG = 'cycle/work-log.jsonl';
-export const DECIDED_WHAT = ['要件', '設計', '選択'];
+export const DECIDED_WHAT = ['要件', '設計'];
 
 const SHA_RE = /^[a-f0-9]{64}$/;
 
@@ -84,19 +84,26 @@ export function resumeLines(text) {
 /**
  * @param {Record<string, unknown>} entry
  */
+function assertChoice(entry) {
+	if (typeof entry.pick !== 'string' || entry.pick.trim() === '') throw new Error('選択の pick が空');
+	if (!Array.isArray(entry.paths) || entry.paths.length === 0) throw new Error('選択の paths が空');
+	if (entry.paths.some((p) => typeof p !== 'string' || p === '')) throw new Error('選択の paths が空');
+}
+
+/**
+ * @param {Record<string, unknown>} entry
+ */
 export function assertWorkEntry(entry) {
 	if (!entry || typeof entry !== 'object') throw new Error('作業ログの行がオブジェクトではない');
 	if (entry.kind === 'decided') {
-		if (!DECIDED_WHAT.includes(String(entry.what ?? ''))) throw new Error('what は要件か設計か選択');
+		if (!DECIDED_WHAT.includes(String(entry.what ?? ''))) throw new Error('what は要件か設計');
 		if (leftOf(entry).length === 0) throw new Error('決めたあとの残りが空');
-		if (entry.what === '選択') {
-			if (typeof entry.pick !== 'string' || entry.pick.trim() === '') throw new Error('選択の pick が空');
-			if (!Array.isArray(entry.paths) || entry.paths.length === 0) throw new Error('選択の paths が空');
-			if (entry.paths.some((p) => typeof p !== 'string' || p === '')) throw new Error('選択の paths が空');
-		}
 		return;
 	}
-	if (entry.kind === 'progress') return;
+	if (entry.kind === 'progress') {
+		if (entry.what === '選択') assertChoice(entry);
+		return;
+	}
 	if (entry.kind === 'done') {
 		if (leftOf(entry).length !== 0) throw new Error('done の残りは空');
 		return;
