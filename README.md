@@ -46,9 +46,9 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 このハーネスは席・ゲート・cycle で回る。入力は人間の依頼と `features/<slug>/` の振る舞い、
 実行は席、token効率化は code-mode と packet、品質ゲートは hooks と feature-gate、
 成果は振る舞いのテストと `docs/decisions/` と policy、フィードバックは人間がマージした次の cycle である。
-監査の主体は親である。モデルは grok-4.7-xhigh。Uber の Gateway や艦隊は置かない。feature-gate は OPA のテスト、契約の実行、要件オラクル、レビュー上限、作業ログ、要件か設計の入出力を実行する。`features/` `src/` `app/` `apps/` の差分は振る舞いのテストと `tsc --noEmit`、`crates/` は `cargo test` を見る。正本へは書かない。
+監査の主体は親である。モデルは grok-4.7-xhigh。Uber の Gateway や艦隊は置かない。feature-gate は OPA のテスト、契約の実行、要件オラクル、レビュー上限、作業ログ、要件か設計の入出力を実行する。要件を書いた実装は、その入出力で実行する。型定義があるときだけ `tsc --noEmit` を見る。`crates/` は `cargo test` を見る。正本へは書かない。
 
-図は [`docs/architecture/`](docs/architecture/) のアーキテクチャ概要。実線は実行、破線は条件付きか判定のみ。編集する正は同ディレクトリの mermaid（[`review-overview.mmd`](docs/architecture/review-overview.mmd) ほか）。README には画像だけを出す。
+図は [`docs/architecture/`](docs/architecture/) のアーキテクチャ概要。実線は実行で、止まっている。破線は条件で、流れる。編集する正は同ディレクトリの mermaid（[`review-overview.mmd`](docs/architecture/review-overview.mmd) ほか）。README には画像だけを出す。
 
 ### 入口
 
@@ -64,7 +64,9 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 
 ### モデルとレビュー
 
-常時の席は親である。実行モデルは grok-4.7-xhigh。計画確認のあと、ファイルが重ならないスライスは grok-4.7-xhigh で同時に進めるのが既定。重なるファイルは親が書く。枝に分けて後からマージする十数体は入れない。完成は 1 本の PR。型の正解は `tsc --noEmit`。品質の指摘は親が4つに分ける。コードを変えるのは直すだけ。直すが残るあいだ同じ直すだけを繰り返し、0 で止める。新しい指摘を探す二周目は開かない。要件または設計を決めたあとは実装を閉じ、途中の残りは作業ログに残す。backend-architect は重ならないスライスの前だけ。code-review は PR の前に親が1回読み、security-reviewer もその1回を起動する。追加の席は人が明示した1回まで。verifier と reflector は起動せず、feature-gate が 0 回で拒否する。検証環境は Cursor のクラウドが `start` で配る。親は Grok Bot を1回起動して操作し、スクリーンショットか録画を `cycle/runtime-verify.jsonl` に残す。無いと feature-gate が失敗する。code-review と security-reviewer は毎タスクでは起動しない。検査の印は、要件で確かめたあと、push の前に commit する。印が無い push は hook が拒否する。
+常時の席は親である。実行モデルは grok-4.7-xhigh。図の順は、人間の依頼、親、実装、git commit の feature-gate、要件オラクル、印、push、人間のマージである。要件が無いときは選択で止まり、ユーザーが要否を決める。git add の前は作業中であり、検査は commit のときに動く。印は push の前に commit する。印が無い push は hook が拒否する。入場が通るとき、次の cycle が開く。
+
+計画確認のあと、ファイルが重ならないスライスは grok-4.7-xhigh で同時に進めるのが既定。重なるファイルは親が書く。枝に分けて後からマージする十数体は入れない。完成は 1 本の PR。指摘は直す、検討、記録、却下に分ける。verifier と reflector は起動せず、feature-gate が 0 回で拒否する。根拠は [モデルの層と並列実行](docs/multi-agent-and-pins.md)。
 
 モデルは grok-4.7-xhigh。役割と effort は `cycle/model-routing.yaml` に残す。ゲートが見るのは席トークンと件数と effort の幅で、yaml の製品スラッグは grok-4.7-xhigh だけを見る。どの agent の `model:` も grok-4.7-xhigh。根拠は [モデルの層と並列実行](docs/multi-agent-and-pins.md)。
 
@@ -74,23 +76,19 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 
 ### 監査
 
-受付 → 計画確認 → 重ならないスライスは同時、重なるファイルは親 → 契約と feature-gate → 公開。完成は 1 本の PR。
-辺は置かない。遷移は feature-gate と hook にある。検証用の subagent は出さない。
-feature-gate は判定であり、正本へは書かない。正本へ入るのは人間マージだけ。
+上から下へ、人間の依頼、監査する親、token効率化、packet、契約と feature-gate、hooks、PR、人間マージ、`docs/decisions` である。実線だけなので、この図は動かない。完成は 1 本の PR。正本へ入るのは人間マージだけ。
 
 ![監査](docs/architecture/audit-overview.gif)
 
 ### ランタイム
 
-席と強制の層。子へ渡すのは packet だけ。会話履歴と `docs/learnings.md` の全文は継がない。
-hooks を踏むのは実装の commit。feature-gate は判定であり正本へは書かない。
-`packet.canon` の deny は `cycle-record` が dispatch を書くときに評価する。差分が canon のパスを含むとき、その dispatch の stay は拒否する。被覆率にはしない。
+親から、検証、git hooks、feature-gate、cycle-record、packet の deny へ下りる。feature-gate から Rego への破線は判定のみで、正本へは書かない。人間マージの先は `features/<slug>/` と `docs/decisions/` である。子へ渡すのは packet だけ。会話履歴と `docs/learnings.md` の全文は継がない。
 
 ![ランタイム](docs/architecture/runtime-overview.gif)
 
 ### 再起的自己改善
 
-人間のマージが点火する。cycle-after-merge は承認を記録し、入場が通るとき次の cycle を開く。入場は、承認があることと、開いている `cycle/` の PR が無いことである。省略率と Feature 件数は見ない。記録はマージ先へ直接載る。記録用の PR は開かない。Feature 票は作らない。エージェントは自動起動しない。正本に残るのは `docs/decisions` と `features/<slug>/` だけ。
+人間がマージすると cycle-after-merge が動く。入場が通るときの破線だけが次の cycle へ進む。エージェントは自動起動しない。Feature 票は作らない。正本に残るのは `docs/decisions` と `features/<slug>/` だけ。記録はマージ先へ直接載る。記録用の PR は開かない。
 
 ![再起的自己改善](docs/architecture/self-improve-flow.gif)
 
