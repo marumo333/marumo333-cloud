@@ -17,6 +17,7 @@ test_scripts_and_hooks_are_canon if {
 	canon.canon_path("cycle/required-cycle.json")
 	canon.canon_path("cycle/model-routing.yaml")
 	canon.canon_path(".github/workflows/feature-gate.yml")
+	canon.canon_path("formal/store.mjs")
 }
 
 test_learnings_and_benchmarks_are_not_canon if {
