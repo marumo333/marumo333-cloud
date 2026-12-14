@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** 作業ログの続きを出す。選択は choose のセッションで番号か自由記述を入れる。 */
-import { readFileSync } from 'node:fs';
+import { stdin, stderr } from 'node:process';
+import { createInterface } from 'node:readline/promises';
 import { readWorkLog, resumeLines, appendWork, workGapAt, parseChoiceArgs, buildChoiceEntry } from './lib/work-log.mjs';
 import { digestFromEntries, parseTree } from './lib/pr-open.mjs';
 import { choiceSheet, currentFigure, existingDeps, isImplementationPath } from './lib/current-state.mjs';
@@ -46,14 +47,16 @@ if (cmd === 'decided') {
 		process.stderr.write(`${index + 1}. ${choice.label}${choice['推奨'] ? ' （推奨）' : ''}\n`);
 	});
 	process.stderr.write('番号か、自由記述を入力する\n');
-	const line = parsed.pick !== undefined ? parsed.pick : readFileSync(0, 'utf8').split('\n')[0] ?? '';
+	const line = await sessionLine(parsed.pick);
 	try {
-		appendWork(root, buildChoiceEntry({
+		const entry = buildChoiceEntry({
 			choices: parsed.choices,
 			line,
 			paths,
 			existing: parsed.existing ?? existingDeps(root, paths)
-		}));
+		});
+		appendWork(root, entry);
+		process.stderr.write(`選んだ: ${entry.pick}\n`);
 	} catch (e) {
 		console.error(`[work-log] ${e.message || e}`);
 		process.exit(1);
@@ -76,3 +79,16 @@ if (cmd === 'decided') {
 	process.exit(1);
 }
 console.log('[work-log] 書いた');
+
+/**
+ * @param {string | undefined} given
+ */
+async function sessionLine(given) {
+	if (given !== undefined) return given;
+	const rl = createInterface({ input: stdin, output: stderr });
+	try {
+		return await rl.question('');
+	} finally {
+		rl.close();
+	}
+}
