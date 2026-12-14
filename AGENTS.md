@@ -1,6 +1,6 @@
 # AGENTS.md
 
-このリポジトリの開発は Cursor のクラウドで閉じる。Grok Bot が画面を押す。エージェントのフォルダは `.cursor/` だけである。対象は席・正本・ゲート・cycle。手順は [`TEMPLATE.md`](TEMPLATE.md)。契約はこのファイルと `.cursor/skills`。人の判断は [`docs/decisions/`](docs/decisions/) と [`docs/learnings.md`](docs/learnings.md) に残す。用語は [`docs/GLOSSARY.md`](docs/GLOSSARY.md)。ここに無い名前は作らない。モデルは grok-4.7-xhigh。
+このリポジトリの開発は Cursor のクラウドで閉じる。Grok Bot が画面を押す。エージェントのフォルダは `.cursor/` だけである。対象は席・正本・ゲート・cycle。人が毎回開くのはこのファイル一つである。手順の [`TEMPLATE.md`](TEMPLATE.md)、用語の [`docs/GLOSSARY.md`](docs/GLOSSARY.md)、その変更が触る ADR は、変更がそこを辿るときだけ開く。契約はこのファイルと `.cursor/skills`。人の判断は [`docs/decisions/`](docs/decisions/) と [`docs/learnings.md`](docs/learnings.md) に残す。ここに無い名前は作らない。モデルは grok-4.7-xhigh。実装の前に、親は現状を1枚の図で示し、人の選択を得てから実装する。作業 PR のマージは、これまでどおり承認である。
 
 ## 守ること
 
