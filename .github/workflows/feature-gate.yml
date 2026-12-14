@@ -4,7 +4,6 @@ on:
   pull_request:
 permissions:
   contents: read
-  statuses: write
 jobs:
   opa:
     runs-on: ubuntu-latest
@@ -16,6 +15,8 @@ jobs:
         run: corepack enable && corepack prepare pnpm@10.33.3 --activate && pnpm install --frozen-lockfile
       - name: チェックアウトのゲートを実行する
         run: HARNESS_ROOT="${GITHUB_WORKSPACE}" node scripts/feature-gate.mjs
+      - name: エージェントの出力を要件で確かめる
+        run: node scripts/requirement-oracle.mjs "${GITHUB_WORKSPACE}"
       - name: feature-gate を実行する
         run: |
           set -euo pipefail
@@ -48,14 +49,3 @@ jobs:
           else
             node "$lint_script" --tip
           fi
-      - name: 検査の印を付ける
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          sha="${PR_HEAD:-$GITHUB_SHA}"
-          gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${sha}" \
-            -f state=success \
-            -f context=verify \
-            -f description='検査が通った'

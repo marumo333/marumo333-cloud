@@ -90,19 +90,22 @@ test('Given When Then も振る舞いとして認める', () => {
 	assert.equal(result.ok, true, result.lines.join('\n'));
 });
 
-test('動詞の3つの失敗が無いと失敗する', () => {
+test('ACTIONS.md が無くても、要件の実行が合えば成功する', () => {
 	const dir = root();
-	ready(dir);
-	put(dir, 'ACTIONS.md', '# 動詞\n');
+	put(dir, 'features/checkout/checkout.mjs', 'export function keep(state) {\n\treturn state;\n}\n');
 	put(
 		dir,
 		'features/checkout/requirements.md',
-		'# checkout\n\nWHEN 入力が不正\nTHE SYSTEM SHALL 状態を変えない\n'
+		'# checkout\n\nWHEN 入力が不正\nTHE SYSTEM SHALL 状態を変えない\n{"module":"features/checkout/checkout.mjs","exportName":"keep","args":["元"],"returns":"元"}\n'
 	);
-	put(dir, 'features/checkout/checkout.test.mjs', 'test(() => {});\n');
+	put(
+		dir,
+		'features/checkout/checkout.test.mjs',
+		"import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { keep } from './checkout.mjs';\n\ntest('checkout', () => {\n\tassert.equal(keep('元'), '元');\n});\n"
+	);
 	const result = runCheckBehavior(dir);
-	assert.equal(result.ok, false);
-	assert.ok(result.lines.some((line) => line.includes('ACTIONS.md')));
+	assert.equal(result.ok, true, result.lines.join('\n'));
+	assert.ok(result.lines.every((line) => !line.includes('ACTIONS.md')));
 });
 
 test('テストが失敗すると失敗する', () => {

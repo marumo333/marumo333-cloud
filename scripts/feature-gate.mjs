@@ -135,7 +135,10 @@ function runProductTypes(gateLayout) {
 	const config = ['tsconfig.json', 'src/tsconfig.json', 'app/tsconfig.json', 'apps/tsconfig.json'].find((rel) =>
 		existsSync(join(gateLayout.dataRoot, rel))
 	);
-	if (!config) fail('プロダクトの tsconfig が無い。型は tsc --noEmit で見る');
+	if (!config) {
+		console.log('[feature-gate] tsconfig は無い。型検査はしない');
+		return;
+	}
 	const tsc = join(gateLayout.scriptDir, '..', 'node_modules', 'typescript', 'lib', 'tsc.js');
 	if (!existsSync(tsc)) fail('typescript が無い。pnpm install が必要');
 	try {

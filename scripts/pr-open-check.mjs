@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** 送信前に、検査の印を最初に読む。印が無い送信は拒否しない。 */
+/** 送信前に、検査の印を最初に読む。印が無い送信は拒否する。 */
 import { readFileSync } from 'node:fs';
 import { inspectionStamp, pushedShas } from './lib/pr-open.mjs';
 import { workGapAt } from './lib/work-log.mjs';
@@ -19,12 +19,13 @@ for (const sha of shas) {
 		console.error(`[pr-open] 検査の印を読めない: ${e.message || e}`);
 		process.exit(1);
 	}
-	if (stamp === 'failure') {
-		console.error(`[pr-open] ${sha} の検査は通っていない`);
+	if (stamp !== 'attached') {
+		console.error(
+			`[pr-open] ${sha} に検査の印が無い。要件で確かめて印を commit してから push する`
+		);
 		process.exit(1);
 	}
-	if (stamp === 'attached') console.log(`[pr-open] ${sha} に検査の印は付いている`);
-	else console.log(`[pr-open] ${sha} の検査の印は、このPRの検査が通ったあとで付く`);
+	console.log(`[pr-open] ${sha} に検査の印は付いている`);
 	let left;
 	try {
 		left = workGapAt(root, sha);

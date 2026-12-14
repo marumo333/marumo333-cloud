@@ -64,7 +64,7 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 
 ### モデルとレビュー
 
-常時の席は親である。実行モデルは grok-4.7-xhigh。計画確認のあと、ファイルが重ならないスライスは grok-4.7-xhigh で同時に進めるのが既定。重なるファイルは親が書く。枝に分けて後からマージする十数体は入れない。完成は 1 本の PR。型の正解は `tsc --noEmit`。品質の指摘は親が4つに分ける。コードを変えるのは直すだけ。直すが残るあいだ同じ直すだけを繰り返し、0 で止める。新しい指摘を探す二周目は開かない。要件または設計を決めたあとは実装を閉じ、途中の残りは作業ログに残す。backend-architect は重ならないスライスの前だけ。code-review は PR の前に親が1回読み、security-reviewer もその1回を起動する。追加の席は人が明示した1回まで。verifier と reflector は起動せず、feature-gate が 0 回で拒否する。検証環境は Cursor のクラウドが `start` で配る。親は Grok Bot を1回起動して操作し、スクリーンショットか録画を `cycle/runtime-verify.jsonl` に残す。無いと feature-gate が失敗する。code-review と security-reviewer は毎タスクでは起動しない。検査の印は、このPRの検査が通ったあとで付く。印が無い push は hook が拒否しない。
+常時の席は親である。実行モデルは grok-4.7-xhigh。計画確認のあと、ファイルが重ならないスライスは grok-4.7-xhigh で同時に進めるのが既定。重なるファイルは親が書く。枝に分けて後からマージする十数体は入れない。完成は 1 本の PR。型の正解は `tsc --noEmit`。品質の指摘は親が4つに分ける。コードを変えるのは直すだけ。直すが残るあいだ同じ直すだけを繰り返し、0 で止める。新しい指摘を探す二周目は開かない。要件または設計を決めたあとは実装を閉じ、途中の残りは作業ログに残す。backend-architect は重ならないスライスの前だけ。code-review は PR の前に親が1回読み、security-reviewer もその1回を起動する。追加の席は人が明示した1回まで。verifier と reflector は起動せず、feature-gate が 0 回で拒否する。検証環境は Cursor のクラウドが `start` で配る。親は Grok Bot を1回起動して操作し、スクリーンショットか録画を `cycle/runtime-verify.jsonl` に残す。無いと feature-gate が失敗する。code-review と security-reviewer は毎タスクでは起動しない。検査の印は、要件で確かめたあと、push の前に commit する。印が無い push は hook が拒否する。
 
 モデルは grok-4.7-xhigh。役割と effort は `cycle/model-routing.yaml` に残す。ゲートが見るのは席トークンと件数と effort の幅で、yaml の製品スラッグは grok-4.7-xhigh だけを見る。どの agent の `model:` も grok-4.7-xhigh。根拠は [モデルの層と並列実行](docs/multi-agent-and-pins.md)。
 

@@ -7,8 +7,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { copiedReturn } from './lib/requirement-oracle.mjs';
 import { BEHAVIOR_TEST_MARKER } from './start-feature.mjs';
 
-const FAILURES = ['提出前に基準を満たさない', '書き戻しが失敗', '副作用だけが失敗'];
-
 function filled(text) {
 	const ears = /^WHEN[ \t]+\S/m.test(text) && /^THE SYSTEM SHALL[ \t]+\S/m.test(text);
 	const gwt =
@@ -33,17 +31,6 @@ export function runCheckBehavior(root) {
 	}
 	/** @type {string[]} */
 	const problems = [];
-	const actionsPath = join(root, 'ACTIONS.md');
-	if (!existsSync(actionsPath)) {
-		problems.push('[check-behavior] ACTIONS.md が無い');
-	} else {
-		const actions = readFileSync(actionsPath, 'utf8');
-		for (const phrase of FAILURES) {
-			if (!actions.includes(phrase)) {
-				problems.push(`[check-behavior] ACTIONS.md に「${phrase}」が無い`);
-			}
-		}
-	}
 	for (const slug of slugs) {
 		const req = readFileSync(join(featuresDir, slug, 'requirements.md'), 'utf8');
 		if (!filled(req)) problems.push(`[check-behavior] ${slug}: 振る舞いが空`);

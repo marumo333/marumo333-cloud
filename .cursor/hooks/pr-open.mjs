@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Cursor beforeShellExecution: 検査の印を最初に読む。印が無い push と gh pr create は拒否しない。Task は起動しない。 */
+/** Cursor beforeShellExecution: 検査の印を最初に読む。印が無い push と gh pr create は拒否する。Task は起動しない。 */
 import { readFileSync } from 'node:fs';
 import { guardPrPublish, inspectionStamp } from '../../scripts/lib/pr-open.mjs';
 import { workGapAt } from '../../scripts/lib/work-log.mjs';
@@ -33,7 +33,7 @@ try {
 } catch (e) {
 	deny(`[pr-open] 検査の印を読めない: ${e.message || e}`);
 }
-if (stamp === 'failure') deny('[pr-open] このコミットの検査は通っていない');
+if (stamp !== 'attached') deny('[pr-open] 検査の印が無い。要件で確かめて印を commit してから push する');
 let left;
 try {
 	left = workGapAt(process.cwd(), 'HEAD');
