@@ -26,6 +26,8 @@ canon_path(p) if startswith(p, "policy/")
 
 canon_path(p) if startswith(p, "scripts/")
 
+canon_path(p) if startswith(p, "formal/")
+
 canon_path(p) if p == "package.json"
 
 canon_path(p) if p == "pnpm-lock.yaml"

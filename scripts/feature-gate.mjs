@@ -14,6 +14,7 @@ import { designBehaviorGapAt } from './lib/design-behavior.mjs';
 import { checksForProductPaths, runCrateTests } from './lib/product-diff.mjs';
 import { assessProcedure, evalProductPaths, listDiffPaths } from './lib/packet-policy.mjs';
 import { screenGap } from './lib/runtime-verify.mjs';
+import { choiceGapAt, currentFigure } from './lib/current-state.mjs';
 import { workGapAt } from './lib/work-log.mjs';
 
 /**
@@ -209,6 +210,18 @@ if (import.meta.url === entry) {
 		env: { ...process.env, HARNESS_ROOT: layout.dataRoot }
 	});
 	runProductDiff(layout);
+	let missingChoice;
+	try {
+		missingChoice = choiceGapAt(layout.dataRoot);
+	} catch (e) {
+		fail(`選択を読めない: ${e.message || e}`);
+	}
+	if (missingChoice.length) {
+		console.error(currentFigure(layout.dataRoot).trimEnd());
+		fail(
+			`人の選択が無い: ${missingChoice.join(', ')}。node scripts/current-state.mjs の図を示し、作業ログに選択を書いてから実装する`
+		);
+	}
 	let gap;
 	try {
 		gap = screenGap(layout.dataRoot);

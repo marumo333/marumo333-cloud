@@ -1,6 +1,6 @@
 # AGENTS.md
 
-このリポジトリの開発は Cursor のクラウドで閉じる。Grok Bot が画面を押す。エージェントのフォルダは `.cursor/` だけである。対象は席・正本・ゲート・cycle。人が毎回開くのはこのファイル一つである。手順の [`TEMPLATE.md`](TEMPLATE.md)、用語の [`docs/GLOSSARY.md`](docs/GLOSSARY.md)、その変更が触る ADR は、変更がそこを辿るときだけ開く。契約はこのファイルと `.cursor/skills`。人の判断は [`docs/decisions/`](docs/decisions/) と [`docs/learnings.md`](docs/learnings.md) に残す。ここに無い名前は作らない。モデルは grok-4.7-xhigh。実装の前に、親は現状を1枚の図で示し、人の選択を得てから実装する。作業 PR のマージは、これまでどおり承認である。
+このリポジトリの開発は Cursor のクラウドで閉じる。Grok Bot が画面を押す。エージェントのフォルダは `.cursor/` だけである。対象は席・正本・ゲート・cycle。人が毎回開くのはこのファイル一つである。手順の [`TEMPLATE.md`](TEMPLATE.md)、用語の [`docs/GLOSSARY.md`](docs/GLOSSARY.md)、その変更が触る ADR は、変更がそこを辿るときだけ開く。契約はこのファイルと `.cursor/skills`。人の判断は [`docs/decisions/`](docs/decisions/) と [`docs/learnings.md`](docs/learnings.md) に残す。ここに無い名前は作らない。モデルは grok-4.7-xhigh。実装の前に、親は `node scripts/current-state.mjs` の図を示し、人の選択を作業ログに書いてから実装する。選択の paths に無い実装差分はゲートが失敗する。作業 PR のマージは、これまでどおり承認である。
 
 ## 守ること
 
@@ -24,6 +24,7 @@ Node.js 製のガバナンスハーネス。npm 依存パッケージは無い�
 - 一致行検索の `rg` も同じ。`scripts/ensure-rg.mjs` が ripgrep 15.2.0 の musl バイナリを `.tools/rg` に tarball とバイナリの digest で固定する。PATH の `rg` と `apt-get` は使わない。
 - `scripts/feature-gate.mjs` は末尾で、自分の隣の `contract-check.mjs` と `review-cap-check.mjs` を呼ぶ。policy と契約と `cycle/events.jsonl` の根は `HARNESS_ROOT`（無ければスクリプトの親）。契約は `node_modules/typescript` が要る。CI は `pnpm install` のあと、`origin/main` の `feature-gate.mjs` をチェックアウトへ向ける。`opa test` の policy は PR の `policy/`。tsc は PR の `node_modules` を、展開した scripts の隣に結ぶ。コミット主語の検査も `origin/main` の lint を使う。
 - OPA バイナリの取得には GitHub Releases への外向き通信が必要。初回の `node scripts/feature-gate.mjs` 実行時に遅延ダウンロードされる。
+- 例示、列挙、モデル検査、証明は `pnpm test` が分ける。モデル検査は Java と TLC 2.18、証明は zstd と Lean 4.36.0 である。どちらも Linux amd64 で、digest は `scripts/ensure-tlc.mjs` と `scripts/ensure-lean.mjs` にある。プロダクトの DB は `formal/` の対象ではない。CI は単体テストの前に zstd と Java を入れる。
 
 ### コマンド（lint / test / build / run に相当）
 
