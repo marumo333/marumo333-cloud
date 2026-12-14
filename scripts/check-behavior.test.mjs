@@ -57,15 +57,16 @@ test('振る舞いを書きテストを置き換えると成功する', () => {
 	const dir = root();
 	ready(dir);
 	runStartFeature(dir, { slug: 'checkout' });
+	put(dir, 'features/checkout/checkout.mjs', 'export function keep(state) {\n\treturn state;\n}\n');
 	put(
 		dir,
 		'features/checkout/requirements.md',
-		'# checkout\n\nWHEN 入力が不正\nTHE SYSTEM SHALL 状態を変えない\n'
+		'# checkout\n\nWHEN 入力が不正\nTHE SYSTEM SHALL 状態を変えない\n{"module":"features/checkout/checkout.mjs","exportName":"keep","args":["元"],"returns":"元"}\n'
 	);
 	put(
 		dir,
 		'features/checkout/checkout.test.mjs',
-		"import { test } from 'node:test';\nimport assert from 'node:assert/strict';\n\ntest('checkout', () => {\n\tassert.equal(1, 1);\n});\n"
+		"import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { keep } from './checkout.mjs';\n\ntest('checkout', () => {\n\tassert.equal(keep('元'), '元');\n});\n"
 	);
 	const result = runCheckBehavior(dir);
 	assert.equal(result.ok, true, result.lines.join('\n'));
@@ -74,29 +75,37 @@ test('振る舞いを書きテストを置き換えると成功する', () => {
 test('Given When Then も振る舞いとして認める', () => {
 	const dir = root();
 	ready(dir);
-	put(dir, 'features/pay/requirements.md', '# pay\n\nGiven 在庫がある\nWhen 注文する\nThen 在庫が減る\n');
+	put(dir, 'features/pay/pay.mjs', 'export function left(stock) {\n\treturn stock;\n}\n');
+	put(
+		dir,
+		'features/pay/requirements.md',
+		'# pay\n\nGiven 在庫がある\nWhen 注文する\nThen 在庫が減る\n{"module":"features/pay/pay.mjs","exportName":"left","args":[2],"returns":2}\n'
+	);
 	put(
 		dir,
 		'features/pay/pay.test.mjs',
-		"import { test } from 'node:test';\ntest('pay', () => {});\n"
+		"import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { left } from './pay.mjs';\n\ntest('pay', () => {\n\tassert.equal(left(2), 2);\n});\n"
 	);
 	const result = runCheckBehavior(dir);
 	assert.equal(result.ok, true, result.lines.join('\n'));
 });
 
-test('動詞の3つの失敗が無いと失敗する', () => {
+test('ACTIONS.md が無くても、要件の実行が合えば成功する', () => {
 	const dir = root();
-	ready(dir);
-	put(dir, 'ACTIONS.md', '# 動詞\n');
+	put(dir, 'features/checkout/checkout.mjs', 'export function keep(state) {\n\treturn state;\n}\n');
 	put(
 		dir,
 		'features/checkout/requirements.md',
-		'# checkout\n\nWHEN 入力が不正\nTHE SYSTEM SHALL 状態を変えない\n'
+		'# checkout\n\nWHEN 入力が不正\nTHE SYSTEM SHALL 状態を変えない\n{"module":"features/checkout/checkout.mjs","exportName":"keep","args":["元"],"returns":"元"}\n'
 	);
-	put(dir, 'features/checkout/checkout.test.mjs', 'test(() => {});\n');
+	put(
+		dir,
+		'features/checkout/checkout.test.mjs',
+		"import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { keep } from './checkout.mjs';\n\ntest('checkout', () => {\n\tassert.equal(keep('元'), '元');\n});\n"
+	);
 	const result = runCheckBehavior(dir);
-	assert.equal(result.ok, false);
-	assert.ok(result.lines.some((line) => line.includes('ACTIONS.md')));
+	assert.equal(result.ok, true, result.lines.join('\n'));
+	assert.ok(result.lines.every((line) => !line.includes('ACTIONS.md')));
 });
 
 test('テストが失敗すると失敗する', () => {
@@ -151,4 +160,23 @@ test('テストファイルが無いと失敗する', () => {
 	const result = runCheckBehavior(dir);
 	assert.equal(result.ok, false);
 	assert.ok(result.lines.some((line) => line.includes('テストが無い')));
+});
+
+test('要件と逆のテストが通っても、要件の実行が不一致なら失敗する', () => {
+	const dir = root();
+	ready(dir);
+	put(dir, 'features/note/note.mjs', 'export function save(previous, text) {\n\treturn text;\n}\n');
+	put(
+		dir,
+		'features/note/requirements.md',
+		'# note\n\nWHEN 本文が空のメモを保存する\nTHE SYSTEM SHALL 保存を拒み、以前のメモを残す\n{"module":"features/note/note.mjs","exportName":"save","args":["以前",""],"returns":"以前"}\n'
+	);
+	put(
+		dir,
+		'features/note/note.test.mjs',
+		"import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { save } from './note.mjs';\n\ntest('note', () => {\n\tassert.equal(save('以前', ''), '');\n});\n"
+	);
+	const result = runCheckBehavior(dir);
+	assert.equal(result.ok, false);
+	assert.ok(result.lines.some((line) => line.includes('実行が要件と不一致')));
 });

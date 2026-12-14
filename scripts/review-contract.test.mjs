@@ -47,6 +47,9 @@ test('CI は main の検査ロジックを PR ツリーに向け、policy は PR
 	assert.doesNotMatch(workflow, /pull_request_target/);
 	assert.match(workflow, /contents: read/);
 	assert.match(workflow, /HARNESS_ROOT=/);
+	const checkout = workflow.indexOf('node scripts/feature-gate.mjs');
+	const archive = workflow.indexOf('git archive origin/main scripts');
+	assert.ok(checkout >= 0 && archive >= 0 && checkout < archive, 'チェックアウトのゲートが main のゲートより前');
 	assert.match(workflow, /git archive origin\/main scripts/);
 	assert.match(workflow, /ln -s .*node_modules/);
 	assert.doesNotMatch(workflow, /OPA_POLICY_DIR/);
@@ -92,7 +95,7 @@ test('画面の差分は親が実行し、追加のレビュー席は毎タス�
 	assert.match(canon, /エージェントのフォルダは `\.cursor\/` だけである/);
 	assert.doesNotMatch(canon, /同じ契約を使う/);
 	assert.match(read('.cursor/skills/verify/SKILL.md'), /cycle\/runtime-verify\.jsonl/);
-	assert.match(read('.cursor/skills/verify/SKILL.md'), /マーカーが無い push は hook が拒否する/);
+	assert.match(read('.cursor/skills/verify/SKILL.md'), /印が無い push は hook が拒否する/);
 	assert.match(read('docs/GLOSSARY.md'), /\| レビューマーカー \|/);
 	assert.match(read('.cursor/skills/adversarial-review/SKILL.md'), /cycle\/runtime-verify\.jsonl/);
 	assert.match(read('docs/GLOSSARY.md'), /\| 画面検証 \|/);

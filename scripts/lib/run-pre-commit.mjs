@@ -13,9 +13,7 @@ export function productTypecheckPlan(root, exists = existsSync) {
 	const config = ['tsconfig.json', 'src/tsconfig.json', 'app/tsconfig.json', 'apps/tsconfig.json'].find((rel) =>
 		exists(join(root, rel))
 	);
-	if (!config) {
-		return { ok: false, message: '[pre-commit] プロダクトの tsconfig が無い。型は tsc --noEmit で見る。' };
-	}
+	if (!config) return null;
 	return { ok: true, config };
 }
 

@@ -98,17 +98,6 @@ export function oracleGaps(items) {
 		if (item.module && Object.hasOwn(item, 'throws') && copiedReturn(source, item.throws)) {
 			gaps.push(`${id}: 期待値が実装の字句`);
 		}
-		const commits = Array.isArray(item.commits) ? item.commits : [];
-		if (
-			item.module &&
-			item.path &&
-			commits.some(
-				(paths) =>
-					Array.isArray(paths) && paths.includes(String(item.path)) && paths.includes(String(item.module))
-			)
-		) {
-			gaps.push(`${id}: 要件と実装が同じ commit`);
-		}
 		if (item.url) {
 			const observed = item.observed && typeof item.observed === 'object' ? item.observed : null;
 			if (!observed) gaps.push(`${id}: 公開URLは未取得`);

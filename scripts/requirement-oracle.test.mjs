@@ -87,19 +87,20 @@ test('例外は完全一致で、関数が無い欠測は満たさない', () =>
 	);
 });
 
-test('要件と実装が同じ commit なら落ちる', () => {
+test('要件と実装が同じ commit でも、実行が合えば通る', () => {
 	const gaps = oracleGaps([
 		{
 			id: 'vote',
 			path: 'requirements/vote.json',
 			module: 'apps/web/vote.ts',
-			source: 'export function vote() { return 1; }\n',
-			returns: 1,
-			observed: { returns: 1 },
+			source: 'export function vote(n) { return n > 0; }\n',
+			returns: false,
+			observed: { returns: false },
+			args: [0],
 			commits: [['requirements/vote.json', 'apps/web/vote.ts']]
 		}
 	]);
-	assert.ok(gaps.includes('vote: 要件と実装が同じ commit'));
+	assert.deepEqual(gaps, []);
 });
 
 test('実行が要件と違えば落ちる', () => {

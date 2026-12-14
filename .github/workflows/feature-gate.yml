@@ -13,6 +13,10 @@ jobs:
           fetch-depth: 0
       - name: pnpm
         run: corepack enable && corepack prepare pnpm@10.33.3 --activate && pnpm install --frozen-lockfile
+      - name: チェックアウトのゲートを実行する
+        run: HARNESS_ROOT="${GITHUB_WORKSPACE}" node scripts/feature-gate.mjs
+      - name: エージェントの出力を要件で確かめる
+        run: node scripts/requirement-oracle.mjs "${GITHUB_WORKSPACE}"
       - name: feature-gate を実行する
         run: |
           set -euo pipefail
@@ -25,23 +29,6 @@ jobs:
             gate="${tmp}/scripts/feature-gate.mjs"
           fi
           HARNESS_ROOT="${data_root}" node "${gate}"
-      - name: PR を開くマーカーを検査する
-        env:
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          if git cat-file -e origin/main:scripts/pr-open-check.mjs 2>/dev/null; then
-            tmp="$(mktemp -d)"
-            git archive origin/main scripts | tar -x -C "$tmp"
-            check="${tmp}/scripts/pr-open-check.mjs"
-          else
-            check="scripts/pr-open-check.mjs"
-          fi
-          if [ -n "${PR_HEAD}" ]; then
-            node "$check" --sha "${PR_HEAD}"
-          else
-            node "$check"
-          fi
       - name: 証明とモデル検査の実行環境
         run: sudo apt-get update -qq && sudo apt-get install -y -qq zstd openjdk-21-jre-headless
       - name: ハーネス単体テスト

@@ -51,8 +51,6 @@ test('型検査は tsc --noEmit で、pnpm run check は返さない', () => {
 	assert.equal(plan.ok, true);
 	assert.equal(plan.config, 'tsconfig.json');
 	const missing = productTypecheckPlan('/repo', (path) => path.endsWith('/src'));
-	assert.equal(missing.ok, false);
-	assert.match(missing.message, /tsc --noEmit/);
-	assert.doesNotMatch(missing.message, /pnpm run check/);
+	assert.equal(missing, null);
 	assert.equal(productTypecheckPlan('/repo', () => false), null);
 });

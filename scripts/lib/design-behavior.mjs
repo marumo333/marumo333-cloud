@@ -133,7 +133,7 @@ function addedRows(before, after) {
  */
 function decidedKeys(text) {
 	return parseWorkLog(text)
-		.filter((row) => row.kind === 'decided')
+		.filter((row) => row.kind === 'decided' && (row.what === '要件' || row.what === '設計'))
 		.map((row) => JSON.stringify({ what: row.what, left: row.left }));
 }
 

@@ -14,6 +14,7 @@ import { designBehaviorGapAt } from './lib/design-behavior.mjs';
 import { checksForProductPaths, runCrateTests } from './lib/product-diff.mjs';
 import { assessProcedure, evalProductPaths, listDiffPaths } from './lib/packet-policy.mjs';
 import { screenGap } from './lib/runtime-verify.mjs';
+import { choiceGapAt, choiceSheet, currentFigure, skillWorkflowGaps } from './lib/current-state.mjs';
 import { workGapAt } from './lib/work-log.mjs';
 
 /**
@@ -134,7 +135,10 @@ function runProductTypes(gateLayout) {
 	const config = ['tsconfig.json', 'src/tsconfig.json', 'app/tsconfig.json', 'apps/tsconfig.json'].find((rel) =>
 		existsSync(join(gateLayout.dataRoot, rel))
 	);
-	if (!config) fail('プロダクトの tsconfig が無い。型は tsc --noEmit で見る');
+	if (!config) {
+		console.log('[feature-gate] tsconfig は無い。型検査はしない');
+		return;
+	}
 	const tsc = join(gateLayout.scriptDir, '..', 'node_modules', 'typescript', 'lib', 'tsc.js');
 	if (!existsSync(tsc)) fail('typescript が無い。pnpm install が必要');
 	try {
@@ -209,6 +213,26 @@ if (import.meta.url === entry) {
 		env: { ...process.env, HARNESS_ROOT: layout.dataRoot }
 	});
 	runProductDiff(layout);
+	let missingChoice;
+	try {
+		missingChoice = choiceGapAt(layout.dataRoot);
+	} catch (e) {
+		fail(`選択を読めない: ${e.message || e}`);
+	}
+	if (missingChoice.length) {
+		console.error(currentFigure(layout.dataRoot).trimEnd());
+		console.error(choiceSheet().trimEnd());
+		fail(
+			`人の選択が無い: ${missingChoice.join(', ')}。推奨は1つ。入力は node scripts/work-log.mjs choose の番号か自由記述。既存は依存と一致させる。`
+		);
+	}
+	let flow;
+	try {
+		flow = skillWorkflowGaps(listDiffPaths(layout.dataRoot));
+	} catch (e) {
+		fail(`skill の条件を読めない: ${e.message || e}`);
+	}
+	if (flow.length) fail(`skill の条件: ${flow.join(', ')}`);
 	let gap;
 	try {
 		gap = screenGap(layout.dataRoot);

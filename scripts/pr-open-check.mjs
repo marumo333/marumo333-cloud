@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/** HEAD、または pre-push の送信先に、code-review と security-review のマーカーが揃っているか。 */
+/** 送信前に、検査の印を最初に読む。印が無い送信は拒否する。 */
 import { readFileSync } from 'node:fs';
-import { reviewGapAt, pushedShas } from './lib/pr-open.mjs';
+import { inspectionStamp, pushedShas } from './lib/pr-open.mjs';
 import { workGapAt } from './lib/work-log.mjs';
 
 const root = process.cwd();
@@ -12,19 +12,20 @@ const shas = push ? pushedShas(readFileSync(0, 'utf8')) : [explicit || 'HEAD'];
 if (!shas.length) process.exit(0);
 
 for (const sha of shas) {
-	let missing;
+	let stamp;
 	try {
-		missing = reviewGapAt(root, sha);
+		stamp = inspectionStamp(root, sha);
 	} catch (e) {
-		console.error(`[pr-open] マーカーを読めない: ${e.message || e}`);
+		console.error(`[pr-open] 検査の印を読めない: ${e.message || e}`);
 		process.exit(1);
 	}
-	if (missing.length) {
+	if (stamp !== 'attached') {
 		console.error(
-			`[pr-open] ${sha} にマーカーが無い: ${missing.join(', ')}。cycle/pr-review.jsonl に code-review と security-review を、マーカーを除いたツリーの sha256 で書く`
+			`[pr-open] ${sha} に検査の印が無い。要件で確かめて印を commit してから push する`
 		);
 		process.exit(1);
 	}
+	console.log(`[pr-open] ${sha} に検査の印は付いている`);
 	let left;
 	try {
 		left = workGapAt(root, sha);
@@ -37,4 +38,4 @@ for (const sha of shas) {
 		process.exit(1);
 	}
 }
-console.log('[pr-open] レビューマーカーは揃っている');
+console.log('[pr-open] 送信できる');
