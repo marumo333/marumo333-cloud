@@ -31,7 +31,8 @@ export function resolveGateLayout(scriptUrl, env = process.env) {
 		dataRoot,
 		policy,
 		contractCheck: join(scriptDir, 'contract-check.mjs'),
-		reviewCapCheck: join(scriptDir, 'review-cap-check.mjs')
+		reviewCapCheck: join(scriptDir, 'review-cap-check.mjs'),
+		oracleCheck: join(scriptDir, 'requirement-oracle.mjs')
 	};
 }
 
@@ -246,6 +247,10 @@ if (import.meta.url === entry) {
 			: '';
 		fail(`${design.join('、')}${hint}`);
 	}
+	execFileSync(process.execPath, [layout.oracleCheck, layout.dataRoot], {
+		stdio: 'inherit',
+		cwd: ROOT
+	});
 
 	console.log('[feature-gate] 成功');
 }
