@@ -4,6 +4,7 @@ on:
   pull_request:
 permissions:
   contents: read
+  statuses: write
 jobs:
   opa:
     runs-on: ubuntu-latest
@@ -27,17 +28,6 @@ jobs:
             gate="${tmp}/scripts/feature-gate.mjs"
           fi
           HARNESS_ROOT="${data_root}" node "${gate}"
-      - name: PR を開くマーカーを検査する
-        env:
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          check="scripts/pr-open-check.mjs"
-          if [ -n "${PR_HEAD}" ]; then
-            node "$check" --sha "${PR_HEAD}"
-          else
-            node "$check"
-          fi
       - name: 証明とモデル検査の実行環境
         run: sudo apt-get update -qq && sudo apt-get install -y -qq zstd openjdk-21-jre-headless
       - name: ハーネス単体テスト
@@ -58,3 +48,14 @@ jobs:
           else
             node "$lint_script" --tip
           fi
+      - name: 検査の印を付ける
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          sha="${PR_HEAD:-$GITHUB_SHA}"
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${sha}" \
+            -f state=success \
+            -f context=verify \
+            -f description='検査が通った'

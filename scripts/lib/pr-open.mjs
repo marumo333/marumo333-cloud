@@ -167,6 +167,75 @@ export function withVerifyMarker(text, digest) {
 	return `${kept.join('\n')}\n`;
 }
 
+/**
+ * 検査の印。verify の行が、この木のダイジェストと一致する。
+ * @param {string} text
+ * @param {string} digest
+ */
+export function verifyStampMatches(text, digest) {
+	try {
+		return parseMarkers(text).get('verify') === digest;
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * @param {string} url
+ */
+export function githubRepoFromOrigin(url) {
+	const cleaned = String(url ?? '').replace(/\/\/[^/@]+@/, '//');
+	const match = cleaned.match(/github\.com[:/]([^/]+)\/([^/#?]+?)(?:\.git)?$/);
+	if (!match) return '';
+	return `${match[1]}/${match[2]}`;
+}
+
+/**
+ * @param {string} root
+ * @param {string} file
+ * @param {string[]} args
+ */
+function runText(root, file, args) {
+	return execFileSync(file, args, {
+		cwd: root,
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'ignore'],
+		maxBuffer: GIT_TEXT_MAX,
+		timeout: 15000
+	});
+}
+
+/**
+ * リモートに付いた検査の印。成功、失敗、まだ無い。
+ * @param {string} root
+ * @param {string} sha
+ * @param {(root: string, file: string, args: string[]) => string} [run]
+ */
+export function remoteVerifyState(root, sha, run = runText) {
+	if (!/^[0-9a-f]{40}$/i.test(String(sha ?? ''))) return 'pending';
+	let origin = '';
+	try {
+		origin = run(root, 'git', ['remote', 'get-url', 'origin']).trim();
+	} catch {
+		return 'pending';
+	}
+	const repo = githubRepoFromOrigin(origin);
+	if (!repo) return 'pending';
+	let state = '';
+	try {
+		state = run(root, 'gh', [
+			'api',
+			`repos/${repo}/commits/${sha}/status`,
+			'--jq',
+			'[.statuses[] | select(.context=="verify") | .state] | first // "pending"'
+		]).trim();
+	} catch {
+		return 'pending';
+	}
+	if (state === 'success' || state === 'failure') return state;
+	return 'pending';
+}
+
 export function missingReviewMarkers(text, digest) {
 	const found = parseMarkers(text);
 	return REVIEW_KINDS.filter((kind) => found.get(kind) !== digest);
@@ -268,6 +337,29 @@ function markerText(root, rev) {
 	} catch {
 		return '';
 	}
+}
+
+/**
+ * 判定の最初に読む検査の印。付いている、まだ無い、失敗。
+ * @param {string} root
+ * @param {string} sha
+ */
+function resolveRev(root, sha) {
+	if (/^[0-9a-f]{40}$/i.test(String(sha ?? ''))) return String(sha);
+	try {
+		return gitText(root, ['rev-parse', sha]).trim();
+	} catch {
+		return String(sha ?? '');
+	}
+}
+
+export function inspectionStamp(root, sha) {
+	const rev = resolveRev(root, sha);
+	const remote = remoteVerifyState(root, rev);
+	if (remote === 'failure') return 'failure';
+	if (remote === 'success') return 'attached';
+	if (verifyStampMatches(markerText(root, rev), treeDigest(root, rev))) return 'attached';
+	return 'pending';
 }
 
 export function reviewGapAt(root, sha, seen = new Set()) {

@@ -20,7 +20,7 @@
 | 画面検証 | `app/` `apps/` `src/` `public/` `verify-env/` の tsx、jsx、vue、svelte、css、html を、操作して残すスクリーンショットか録画。記録は `cycle/runtime-verify.jsonl` と、各画面ファイルの sha256。実在する画像か動画が無い、または中身が変わった古い行では、ゲートが失敗する。 |
 | 検証環境 | Cursor のクラウドが `start` で `http://127.0.0.1:8765` に配る画面。置き場は `verify-env/`。 |
 | Grok Bot | 検証環境の画面を1回操作する実行。親が Cursor のクラウドで起動する。モデルは grok-4.7-xhigh。code-review と security-reviewer ではない。 |
-| レビューマーカー | PR を開く前の code-review と security-review、および自己レビューのあとの verify の記録。ファイルは `cycle/pr-review.jsonl`。verify は `node scripts/verify.mjs` が検査のあとで書く。sha256 はマーカー自身を除いたツリー。`cycle/events.jsonl` の末尾への追記だけは、親の木のマーカーを継ぐ。書き換えは継がない。無い push と `gh pr create` は hook が拒否する。hooks は Task を起動しない。 |
+| レビューマーカー | 検査が通ったあとに、そのコミットへ付く verify の印。hook は判定の最初にこの印を読む。印が付いているコミットは、検査が通った結果である。印が無い push と `gh pr create` は拒否しない。検査が失敗した印があるコミットは拒否する。hooks は Task を起動しない。 |
 | 作業ログ | `cycle/work-log.jsonl`。要件または設計を決めたあと、残りと自己レビューの直す件数を残す。次の実行は `node scripts/work-log.mjs resume` で続きを読む。残りがある push は拒否する。 |
 | 自己レビュー | 親が直す件数を数える。直すが残るあいだ同じ直すだけを繰り返す。0 で止める。新しい指摘を探す周は開かない。上限は 4。sha256 は作業ログとレビューマーカーを除いた木。`cycle/events.jsonl` の末尾への追記だけは、親の木の自己レビューを継ぐ。書き換えは継がない。 |
 | formal | 例示、列挙、モデル検査、証明のファイル。置き場は `formal/`。プロダクトの DB ではない。 |

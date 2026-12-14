@@ -21,7 +21,7 @@ description: 親は grok-4.7-xhigh。検証は契約と feature-gate を親が�
 1. 親のモデルは grok-4.7-xhigh。
 2. ゲート Task 入力は**成果物のみ**（計画 md / diff / 失敗ログ / ADR パス）。会話履歴の丸投げ禁止。
 3. 検証用 subagent は起動しない。別のモデル ID で席を増やさない。
-4. 3体のレビューは起動しない。セキュリティ、振る舞い、設計は同じ1回に含め、親の3観点は人が頼まなくても行う。観点ごとに席は増やさない。feature-gate は commit で走る。追加のモデル席だけが人の明示を待つ。人が明示したレビューは1回で止める（[[0050]] / [[0051]]）。その席のモデルも grok-4.7-xhigh。画面の差分は、親が操作してからこの1回を行う。検証環境は Cursor のクラウドで、親が Grok Bot を1回起動して確認するを押す。成果物が無い画面差分は feature-gate が拒否する。PR の前の code-review は親が読み、security-review は security-reviewer を1回起動する。マーカーが無い push は hook が拒否する。hooks は Task を起動しない。
+4. 3体のレビューは起動しない。セキュリティ、振る舞い、設計は同じ1回に含め、親の3観点は人が頼まなくても行う。観点ごとに席は増やさない。feature-gate は commit で走る。追加のモデル席だけが人の明示を待つ。人が明示したレビューは1回で止める（[[0050]] / [[0051]]）。その席のモデルも grok-4.7-xhigh。画面の差分は、親が操作してからこの1回を行う。検証環境は Cursor のクラウドで、親が Grok Bot を1回起動して確認するを押す。成果物が無い画面差分は feature-gate が拒否する。PR の前の code-review は親が読み、security-review は security-reviewer を1回起動する。検査の印は、このPRの検査が通ったあとで付く。印が無い push は hook が拒否しない。hooks は Task を起動しない。
 5. plan-confirm は重ならないスライスを同時に進める前だけ。重なるファイルを親が書く修正では出さない。
 6. 完了判定は `node scripts/feature-gate.mjs` の出口コード。名前付き agent に判定させない。
 7. **1周の再注入**: 各席に渡すのは goal / feature / diff / 関連 ADR パス / 今周の事実だけ。

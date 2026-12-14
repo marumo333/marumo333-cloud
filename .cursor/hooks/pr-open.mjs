@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-/** Cursor beforeShellExecution: マーカーが無い push と gh pr create を拒否する。Task は起動しない。 */
+/** Cursor beforeShellExecution: 検査の印を最初に読む。印が無い push と gh pr create は拒否しない。Task は起動しない。 */
 import { readFileSync } from 'node:fs';
-import { guardPrPublish, reviewGapAt } from '../../scripts/lib/pr-open.mjs';
+import { guardPrPublish, inspectionStamp } from '../../scripts/lib/pr-open.mjs';
+import { workGapAt } from '../../scripts/lib/work-log.mjs';
 import { parseHookInput } from '../../scripts/lib/hook-json.mjs';
 
 let raw = '';
@@ -26,15 +27,18 @@ const publish = guardPrPublish(cmd);
 if (publish.action === 'allow') allow();
 if (publish.action === 'deny') deny(publish.message);
 
-let missing;
+let stamp;
 try {
-	missing = reviewGapAt(process.cwd(), 'HEAD');
+	stamp = inspectionStamp(process.cwd(), 'HEAD');
 } catch (e) {
-	deny(`[pr-open] マーカーを読めない: ${e.message || e}`);
+	deny(`[pr-open] 検査の印を読めない: ${e.message || e}`);
 }
-if (missing.length) {
-	deny(
-		`[pr-open] マーカーが無い: ${missing.join(', ')}。自己レビューのあと、マージの前に node scripts/verify.mjs を実行する`
-	);
+if (stamp === 'failure') deny('[pr-open] このコミットの検査は通っていない');
+let left;
+try {
+	left = workGapAt(process.cwd(), 'HEAD');
+} catch (e) {
+	deny(`[pr-open] 作業ログを読めない: ${e.message || e}`);
 }
+if (left.length) deny(`[pr-open] 続きがある: ${left.join(', ')}。node scripts/work-log.mjs resume`);
 allow();

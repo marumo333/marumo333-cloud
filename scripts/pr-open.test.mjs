@@ -12,7 +12,10 @@ import {
 	pushedShas,
 	isEventsAppend,
 	reviewGapAt,
-	withVerifyMarker
+	withVerifyMarker,
+	githubRepoFromOrigin,
+	remoteVerifyState,
+	verifyStampMatches
 } from './lib/pr-open.mjs';
 
 const entries = [
@@ -177,14 +180,38 @@ test('1MB を超える events の差し替えは追記ではない', () => {
 	assert.equal(isEventsAppend(dir, 'HEAD', replaced), false);
 });
 
+test('検査の印は、通ったあとで付く。無い送信は印では止めない', () => {
+	const sha = 'a'.repeat(40);
+	assert.equal(verifyStampMatches(`${line('verify')}\n`, digest()), true);
+	assert.equal(verifyStampMatches(`${line('verify', 'e'.repeat(64))}\n`, sha), false);
+	assert.equal(
+		githubRepoFromOrigin('https://x-access-token:secret@github.com/marumo333/marumo333-cloud.git'),
+		'marumo333/marumo333-cloud'
+	);
+	assert.equal(githubRepoFromOrigin('https://x-access-token:secret@github.com/example/provisional-app.git').includes('secret'), false);
+	const calls = [];
+	const state = remoteVerifyState('/tmp', sha, (root, file, args) => {
+		calls.push([root, file, args[0]]);
+		if (file === 'git') return 'https://github.com/marumo333/marumo333-cloud.git\n';
+		return 'success\n';
+	});
+	assert.equal(state, 'success');
+	assert.deepEqual(calls.map((call) => call[1]), ['git', 'gh']);
+	const pending = remoteVerifyState('/tmp', sha, () => {
+		throw new Error('offline');
+	});
+	assert.equal(pending, 'pending');
+});
+
 test('pre-push と CI と shell hook がマーカー検査を呼ぶ', () => {
 	assert.match(readFileSync(new URL('./githooks/pre-push', import.meta.url), 'utf8'), /pr-open-check\.mjs" --push/);
 	const workflow = readFileSync(new URL('../.github/workflows/feature-gate.yml', import.meta.url), 'utf8');
-	assert.match(workflow, /check="scripts\/pr-open-check\.mjs"/);
 	assert.match(workflow, /PR_HEAD/);
-	const markerAt = workflow.indexOf('PR を開くマーカーを検査する');
-	const markerStep = workflow.slice(markerAt, workflow.indexOf('- name:', markerAt));
-	assert.equal(markerStep.includes('git archive origin/main'), false);
+	assert.match(workflow, /statuses: write/);
+	const testsAt = workflow.indexOf('node scripts/run-harness-tests.mjs');
+	const stampAt = workflow.indexOf('検査の印を付ける');
+	assert.ok(testsAt >= 0 && stampAt > testsAt, '検査の印は、検査が通ったあとで付く');
+	assert.match(workflow, /context=verify/);
 	assert.match(workflow, /git archive origin\/main scripts/);
 	assert.match(readFileSync(new URL('../.cursor/hooks/pr-open.mjs', import.meta.url), 'utf8'), /guardPrPublish/);
 	assert.match(readFileSync(new URL('../.cursor/hooks.json', import.meta.url), 'utf8'), /pr-open\.mjs/);
