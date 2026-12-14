@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { choiceGap, currentFigure } from './lib/current-state.mjs';
+import { choiceGap, currentFigure, existingDeps, skillWorkflowGaps } from './lib/current-state.mjs';
 import { assertWorkEntry } from './lib/work-log.mjs';
 import { designBehaviorGaps } from './lib/design-behavior.mjs';
 
@@ -43,6 +43,7 @@ function choiceRow(extra) {
 		自由記述: '',
 		pick: '図と停止',
 		paths: ['scripts/lib/current-state.mjs'],
+		既存: [],
 		...extra
 	};
 }
@@ -79,6 +80,30 @@ test('選択は推奨が1つある複数と自由記述の欄を持つ', () => {
 	assert.deepEqual(gap(choiceRow({ pick: 'どれでもない', 自由記述: '' })), [path]);
 	assertWorkEntry(choiceRow({ paths: ['scripts/feature-gate.mjs'] }));
 	assert.throws(() => assertWorkEntry(choiceRow({ paths: ['scripts/feature-gate.mjs'], 自由記述: undefined })), /自由記述/);
+	const older = `${JSON.stringify(choiceRow())}\n${JSON.stringify(choiceRow({ paths: ['scripts/other.mjs'] }))}\n`;
+	assert.deepEqual(choiceGap(['scripts/lib/current-state.mjs'], older), ['scripts/lib/current-state.mjs']);
+	assert.deepEqual(
+		choiceGap(['scripts/lib/current-state.mjs'], `${JSON.stringify(choiceRow({ paths: ['scripts/lib/current-state.mjs', 'scripts/feature-gate.mjs'] }))}\n`),
+		['scripts/lib/current-state.mjs']
+	);
+	assert.deepEqual(choiceGap(['scripts/lib/current-state.mjs'], `${JSON.stringify(choiceRow())}\n`, ['scripts/lib/work-log.mjs']), [
+		'既存の実装が選択と違う'
+	]);
+});
+
+test('既存の依存は、変更が読むファイルとそれを読むファイル', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'deps-'));
+	mkdirSync(join(dir, 'scripts', 'lib'), { recursive: true });
+	writeFileSync(join(dir, 'scripts', 'lib', 'b.mjs'), 'export const b = 1;\n');
+	writeFileSync(join(dir, 'scripts', 'a.mjs'), "import { b } from './lib/b.mjs';\n");
+	writeFileSync(join(dir, 'scripts', 'c.mjs'), "import { a } from './a.mjs';\nexport const c = 1;\n");
+	assert.deepEqual(existingDeps(dir, ['scripts/a.mjs']), ['scripts/c.mjs', 'scripts/lib/b.mjs']);
+});
+
+test('実装差分で learnings が無いときは reflect が残る', () => {
+	assert.deepEqual(skillWorkflowGaps(['docs/learnings.md']), []);
+	assert.deepEqual(skillWorkflowGaps(['scripts/a.mjs', 'docs/learnings.md']), []);
+	assert.deepEqual(skillWorkflowGaps(['scripts/a.mjs']), ['reflect: docs/learnings.md に短く書く']);
 });
 
 test('選択は作業ログに書け、契約の新しい入出力を要求しない', () => {

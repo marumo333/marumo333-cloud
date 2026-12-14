@@ -47,6 +47,9 @@ test('CI は main の検査ロジックを PR ツリーに向け、policy は PR
 	assert.doesNotMatch(workflow, /pull_request_target/);
 	assert.match(workflow, /contents: read/);
 	assert.match(workflow, /HARNESS_ROOT=/);
+	const checkout = workflow.indexOf('node scripts/feature-gate.mjs');
+	const archive = workflow.indexOf('git archive origin/main scripts');
+	assert.ok(checkout >= 0 && archive >= 0 && checkout < archive, 'チェックアウトのゲートが main のゲートより前');
 	assert.match(workflow, /git archive origin\/main scripts/);
 	assert.match(workflow, /ln -s .*node_modules/);
 	assert.doesNotMatch(workflow, /OPA_POLICY_DIR/);

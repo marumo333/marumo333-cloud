@@ -9,6 +9,9 @@ test('検証環境の画面は確認前と確認後の文言を持つ', () => {
 	assert.match(html, /未確認/);
 	assert.match(html, />確認する</);
 	assert.match(html, /確認できた/);
+	assert.match(html, /推奨/);
+	assert.match(html, /自由記述/);
+	assert.match(html, /この選択にする/);
 	assert.equal(html, INITIAL_VERIFY_ENV_HTML);
 });
 

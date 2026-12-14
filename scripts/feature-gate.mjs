@@ -14,7 +14,7 @@ import { designBehaviorGapAt } from './lib/design-behavior.mjs';
 import { checksForProductPaths, runCrateTests } from './lib/product-diff.mjs';
 import { assessProcedure, evalProductPaths, listDiffPaths } from './lib/packet-policy.mjs';
 import { screenGap } from './lib/runtime-verify.mjs';
-import { choiceGapAt, choiceSheet, currentFigure } from './lib/current-state.mjs';
+import { choiceGapAt, choiceSheet, currentFigure, skillWorkflowGaps } from './lib/current-state.mjs';
 import { workGapAt } from './lib/work-log.mjs';
 
 /**
@@ -220,9 +220,16 @@ if (import.meta.url === entry) {
 		console.error(currentFigure(layout.dataRoot).trimEnd());
 		console.error(choiceSheet().trimEnd());
 		fail(
-			`人の選択が無い: ${missingChoice.join(', ')}。推奨は1つ、自由記述の欄を置く。node scripts/current-state.mjs`
+			`人の選択が無い: ${missingChoice.join(', ')}。推奨は1つ、自由記述の欄を置き、既存は依存と一致させる。node scripts/current-state.mjs`
 		);
 	}
+	let flow;
+	try {
+		flow = skillWorkflowGaps(listDiffPaths(layout.dataRoot));
+	} catch (e) {
+		fail(`skill の条件を読めない: ${e.message || e}`);
+	}
+	if (flow.length) fail(`skill の条件: ${flow.join(', ')}`);
 	let gap;
 	try {
 		gap = screenGap(layout.dataRoot);

@@ -111,6 +111,7 @@ export function choiceFormOk(entry) {
 		const labels = choiceLabels(entry);
 		if (typeof entry['自由記述'] !== 'string') return false;
 		if (typeof entry.pick !== 'string' || entry.pick.trim() === '') return false;
+		if (!Array.isArray(entry['既存']) || entry['既存'].some((path) => typeof path !== 'string')) return false;
 		if (labels.includes(entry.pick)) return true;
 		const free = entry['自由記述'];
 		return free.trim() !== '' && entry.pick === free && !labels.includes(free);
@@ -131,6 +132,7 @@ function assertChoice(entry) {
 	if (!picked) throw new Error('pick は選択肢か自由記述');
 	if (!Array.isArray(entry.paths) || entry.paths.length === 0) throw new Error('選択の paths が空');
 	if (entry.paths.some((p) => typeof p !== 'string' || p === '')) throw new Error('選択の paths が空');
+	if (!Array.isArray(entry['既存']) || entry['既存'].some((p) => typeof p !== 'string')) throw new Error('既存の実装が選択に無い');
 }
 
 /**

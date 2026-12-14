@@ -13,6 +13,8 @@ jobs:
           fetch-depth: 0
       - name: pnpm
         run: corepack enable && corepack prepare pnpm@10.33.3 --activate && pnpm install --frozen-lockfile
+      - name: チェックアウトのゲートを実行する
+        run: HARNESS_ROOT="${GITHUB_WORKSPACE}" node scripts/feature-gate.mjs
       - name: feature-gate を実行する
         run: |
           set -euo pipefail
