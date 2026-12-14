@@ -84,8 +84,51 @@ export function resumeLines(text) {
 /**
  * @param {Record<string, unknown>} entry
  */
+function choiceLabels(entry) {
+	if (!Array.isArray(entry.choices) || entry.choices.length < 2) throw new Error('選択は2つ以上');
+	/** @type {string[]} */
+	const labels = [];
+	let recommended = 0;
+	for (const choice of entry.choices) {
+		if (!choice || typeof choice !== 'object' || Array.isArray(choice)) throw new Error('選択は2つ以上');
+		const label = /** @type {{ label?: unknown, 推奨?: unknown }} */ (choice).label;
+		if (typeof label !== 'string' || label.trim() === '') throw new Error('選択は2つ以上');
+		if (labels.includes(label)) throw new Error('選択は2つ以上');
+		labels.push(label);
+		if (/** @type {{ 推奨?: unknown }} */ (choice)['推奨'] === true) recommended += 1;
+	}
+	if (recommended !== 1) throw new Error('推奨は1つ');
+	return labels;
+}
+
+/**
+ * 選択肢は2つ以上、推奨は1つ、自由記述の欄がある。pick はその label か、自由記述の本文。
+ * @param {Record<string, unknown>} entry
+ */
+export function choiceFormOk(entry) {
+	try {
+		if (!entry || entry.kind !== 'progress' || entry.what !== '選択') return false;
+		const labels = choiceLabels(entry);
+		if (typeof entry['自由記述'] !== 'string') return false;
+		if (typeof entry.pick !== 'string' || entry.pick.trim() === '') return false;
+		if (labels.includes(entry.pick)) return true;
+		const free = entry['自由記述'];
+		return free.trim() !== '' && entry.pick === free && !labels.includes(free);
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * @param {Record<string, unknown>} entry
+ */
 function assertChoice(entry) {
+	const labels = choiceLabels(entry);
+	if (typeof entry['自由記述'] !== 'string') throw new Error('自由記述の欄が無い');
 	if (typeof entry.pick !== 'string' || entry.pick.trim() === '') throw new Error('選択の pick が空');
+	const free = entry['自由記述'];
+	const picked = labels.includes(entry.pick) || (free.trim() !== '' && entry.pick === free && !labels.includes(free));
+	if (!picked) throw new Error('pick は選択肢か自由記述');
 	if (!Array.isArray(entry.paths) || entry.paths.length === 0) throw new Error('選択の paths が空');
 	if (entry.paths.some((p) => typeof p !== 'string' || p === '')) throw new Error('選択の paths が空');
 }

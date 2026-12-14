@@ -2,7 +2,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { listDiffPaths } from './packet-policy.mjs';
-import { gateWorkLog, parseWorkLog } from './work-log.mjs';
+import { choiceFormOk, gateWorkLog, parseWorkLog } from './work-log.mjs';
 
 const IMPLEMENTATION = ['scripts/', 'formal/', 'policy/', 'features/', 'src/', 'app/', 'apps/', 'crates/', 'contracts/'];
 
@@ -38,6 +38,11 @@ export function currentFigure(root) {
 	return `${lines.join('\n')}\n`;
 }
 
+/** 図のあとに置く、選択の欄。 */
+export function choiceSheet() {
+	return '選択は2つ以上。推奨は1つ。自由記述の欄を置く。\n';
+}
+
 /**
  * @param {string[]} diff
  * @param {string} workLogText
@@ -47,8 +52,7 @@ export function choiceGap(diff, workLogText) {
 	if (!need.length) return [];
 	const covered = new Set();
 	for (const row of parseWorkLog(workLogText)) {
-		if (row.kind !== 'progress' || row.what !== '選択') continue;
-		if (typeof row.pick !== 'string' || row.pick.trim() === '') continue;
+		if (!choiceFormOk(row)) continue;
 		if (!Array.isArray(row.paths)) continue;
 		for (const path of row.paths) {
 			if (typeof path === 'string' && path) covered.add(path);

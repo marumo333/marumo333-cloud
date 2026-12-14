@@ -32,32 +32,57 @@ test('要件と formal がある木は図にその節を足す', () => {
 	assert.match(figure, /例示、列挙、モデル検査、証明/);
 });
 
+function choiceRow(extra) {
+	return {
+		kind: 'progress',
+		what: '選択',
+		choices: [
+			{ label: '図と停止', 推奨: true },
+			{ label: '図だけ足す' }
+		],
+		自由記述: '',
+		pick: '図と停止',
+		paths: ['scripts/lib/current-state.mjs'],
+		...extra
+	};
+}
+
 test('実装差分は選択の paths に無いと残る', () => {
 	assert.deepEqual(choiceGap(['docs/learnings.md'], ''), []);
 	assert.deepEqual(choiceGap(['scripts/lib/current-state.mjs'], ''), ['scripts/lib/current-state.mjs']);
-	const covered = `${JSON.stringify({
-		kind: 'progress',
-		what: '選択',
-		pick: '図と停止',
-		paths: ['scripts/lib/current-state.mjs']
-	})}\n`;
-	assert.deepEqual(choiceGap(['scripts/lib/current-state.mjs'], covered), []);
-	const emptyPick = `${JSON.stringify({
-		kind: 'progress',
-		what: '選択',
-		pick: '   ',
-		paths: ['scripts/lib/current-state.mjs']
-	})}\n`;
-	assert.deepEqual(choiceGap(['scripts/lib/current-state.mjs'], emptyPick), ['scripts/lib/current-state.mjs']);
+	assert.deepEqual(choiceGap(['scripts/lib/current-state.mjs'], `${JSON.stringify(choiceRow())}\n`), []);
+	assert.deepEqual(
+		choiceGap(['scripts/lib/current-state.mjs'], `${JSON.stringify(choiceRow({ pick: '   ' }))}\n`),
+		['scripts/lib/current-state.mjs']
+	);
+});
+
+test('選択は推奨が1つある複数と自由記述の欄を持つ', () => {
+	const path = 'scripts/lib/current-state.mjs';
+	const gap = (row) => choiceGap([path], `${JSON.stringify(row)}\n`);
+	assert.deepEqual(gap(choiceRow({ choices: [{ label: '図と停止', 推奨: true }] })), [path]);
+	assert.deepEqual(
+		gap(
+			choiceRow({
+				choices: [
+					{ label: '図と停止', 推奨: true },
+					{ label: '図だけ足す', 推奨: true }
+				]
+			})
+		),
+		[path]
+	);
+	const noFree = choiceRow();
+	delete noFree.自由記述;
+	assert.deepEqual(gap(noFree), [path]);
+	assert.deepEqual(gap(choiceRow({ pick: '欄に書いた本文', 自由記述: '欄に書いた本文' })), []);
+	assert.deepEqual(gap(choiceRow({ pick: 'どれでもない', 自由記述: '' })), [path]);
+	assertWorkEntry(choiceRow({ paths: ['scripts/feature-gate.mjs'] }));
+	assert.throws(() => assertWorkEntry(choiceRow({ paths: ['scripts/feature-gate.mjs'], 自由記述: undefined })), /自由記述/);
 });
 
 test('選択は作業ログに書け、契約の新しい入出力を要求しない', () => {
-	assertWorkEntry({
-		kind: 'progress',
-		what: '選択',
-		pick: '図と停止',
-		paths: ['scripts/feature-gate.mjs']
-	});
+	assertWorkEntry(choiceRow({ paths: ['scripts/feature-gate.mjs'] }));
 	const row = JSON.stringify({
 		kind: 'decided',
 		what: '選択',
@@ -81,4 +106,5 @@ test('ゲートは選択の欠けを図つきで止める', () => {
 	assert.match(gate, /choiceGapAt/);
 	assert.match(gate, /currentFigure/);
 	assert.match(gate, /人の選択が無い/);
+	assert.match(gate, /自由記述/);
 });

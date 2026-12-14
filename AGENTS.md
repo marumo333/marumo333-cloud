@@ -1,6 +1,6 @@
 # AGENTS.md
 
-このリポジトリの開発は Cursor のクラウドで閉じる。Grok Bot が画面を押す。エージェントのフォルダは `.cursor/` だけである。対象は席・正本・ゲート・cycle。人が毎回開くのはこのファイル一つである。手順の [`TEMPLATE.md`](TEMPLATE.md)、用語の [`docs/GLOSSARY.md`](docs/GLOSSARY.md)、その変更が触る ADR は、変更がそこを辿るときだけ開く。契約はこのファイルと `.cursor/skills`。人の判断は [`docs/decisions/`](docs/decisions/) と [`docs/learnings.md`](docs/learnings.md) に残す。ここに無い名前は作らない。モデルは grok-4.7-xhigh。実装の前に、親は `node scripts/current-state.mjs` の図を示し、人の選択を作業ログに書いてから実装する。選択の paths に無い実装差分はゲートが失敗する。作業 PR のマージは、これまでどおり承認である。
+このリポジトリの開発は Cursor のクラウドで閉じる。Grok Bot が画面を押す。エージェントのフォルダは `.cursor/` だけである。対象は席・正本・ゲート・cycle。人が毎回開くのはこのファイル一つである。手順の [`TEMPLATE.md`](TEMPLATE.md)、用語の [`docs/GLOSSARY.md`](docs/GLOSSARY.md)、その変更が触る ADR は、変更がそこを辿るときだけ開く。契約はこのファイルと `.cursor/skills`。人の判断は [`docs/decisions/`](docs/decisions/) と [`docs/learnings.md`](docs/learnings.md) に残す。ここに無い名前は作らない。モデルは grok-4.7-xhigh。実装の前に、親は `node scripts/current-state.mjs` の図を示し、推奨を1つ含む2つ以上の選択と自由記述の欄を作業ログへ書いてから実装する。欄が欠ける実装差分はゲートが失敗する。作業 PR のマージは、これまでどおり承認である。
 
 ## 守ること
 
