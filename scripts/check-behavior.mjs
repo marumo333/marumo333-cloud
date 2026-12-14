@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /** 振る舞いが空でなく、テストが置き換えられ、そのテストが成功するかを見る。 */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { copiedReturn } from './lib/requirement-oracle.mjs';
 import { BEHAVIOR_TEST_MARKER } from './start-feature.mjs';
 
 const FAILURES = ['提出前に基準を満たさない', '書き戻しが失敗', '副作用だけが失敗'];
@@ -61,6 +62,9 @@ export function runCheckBehavior(root) {
 			const failure = runFeatureTest(root, join('features', slug, name));
 			if (failure) problems.push(failure);
 		}
+		const req = readFileSync(join(featuresDir, slug, 'requirements.md'), 'utf8');
+		const executed = runRequirementCases(root, slug, req);
+		if (executed) problems.push(executed);
 	}
 	if (problems.length) return { ok: false, lines: problems };
 	return { ok: true, lines: [`[check-behavior] ${slugs.length} 機能のテストが成功`] };
@@ -98,6 +102,71 @@ function runFeatureTest(root, rel) {
 		.slice(-12)
 		.join('\n');
 	return `[check-behavior] ${rel}: テストが失敗\n${detail}`;
+}
+
+/**
+ * 要件文の実行行。module と exportName がある JSON の1行。
+ * @param {string} text
+ */
+export function requirementCases(text) {
+	/** @type {Record<string, unknown>[]} */
+	const cases = [];
+	for (const line of String(text ?? '').split('\n')) {
+		const trimmed = line.trim();
+		if (!trimmed.startsWith('{')) continue;
+		let item;
+		try {
+			item = JSON.parse(trimmed);
+		} catch {
+			continue;
+		}
+		if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+		if (typeof item.module !== 'string' || item.module === '') continue;
+		if (typeof item.exportName !== 'string' || item.exportName === '') continue;
+		cases.push(item);
+	}
+	return cases;
+}
+
+/**
+ * @param {string} root
+ * @param {string} slug
+ * @param {string} text
+ */
+function runRequirementCases(root, slug, text) {
+	const cases = requirementCases(text);
+	if (!cases.length) return `[check-behavior] ${slug}: 要件の実行が無い`;
+	const runner = join(dirname(fileURLToPath(import.meta.url)), 'run-one-requirement.mjs');
+	for (const item of cases) {
+		const res = spawnSync(
+			process.execPath,
+			[runner, JSON.stringify({ root, module: item.module, exportName: item.exportName, args: item.args })],
+			{ cwd: root, encoding: 'utf8', timeout: 120000 }
+		);
+		if (res.status !== 0) return `[check-behavior] ${slug}: 要件の実行ができない`;
+		let observed;
+		try {
+			observed = JSON.parse(res.stdout || '');
+		} catch {
+			return `[check-behavior] ${slug}: 要件の実行ができない`;
+		}
+		if (observed?.missing) return `[check-behavior] ${slug}: 要件の実行ができない`;
+		let source = '';
+		try {
+			source = readFileSync(join(root, String(item.module)), 'utf8');
+		} catch {
+			return `[check-behavior] ${slug}: 要件の実行ができない`;
+		}
+		if (copiedReturn(source, item.returns) || copiedReturn(source, item.throws)) {
+			return `[check-behavior] ${slug}: 期待値が実装の字句`;
+		}
+		if (Object.hasOwn(item, 'throws')) {
+			if (observed.threw !== item.throws) return `[check-behavior] ${slug}: 実行が要件と不一致`;
+		} else if (JSON.stringify(observed.returns) !== JSON.stringify(item.returns)) {
+			return `[check-behavior] ${slug}: 実行が要件と不一致`;
+		}
+	}
+	return '';
 }
 
 function main() {

@@ -34,7 +34,7 @@ try {
 }
 if (missing.length) {
 	deny(
-		`[pr-open] マーカーが無い: ${missing.join(', ')}。cycle/pr-review.jsonl に code-review と security-review を書いてから PR を作る`
+		`[pr-open] マーカーが無い: ${missing.join(', ')}。自己レビューのあと、マージの前に node scripts/verify.mjs を実行する`
 	);
 }
 allow();

@@ -11,7 +11,8 @@ import {
 	parseTree,
 	pushedShas,
 	isEventsAppend,
-	reviewGapAt
+	reviewGapAt,
+	withVerifyMarker
 } from './lib/pr-open.mjs';
 
 const entries = [
@@ -49,18 +50,32 @@ test('ls-tree の壊れた行は拒否する', () => {
 
 test('code-review と security-review の両方が同じダイジェストのときだけ空く', () => {
 	const sha = digest();
-	assert.deepEqual(missingReviewMarkers('', sha), ['code-review', 'security-review']);
-	assert.deepEqual(missingReviewMarkers(`${line('code-review')}\n`, sha), ['security-review']);
-	assert.deepEqual(missingReviewMarkers(`${line('code-review')}\n${line('security-review')}\n`, sha), []);
+	assert.deepEqual(missingReviewMarkers('', sha), ['code-review', 'security-review', 'verify']);
+	assert.deepEqual(missingReviewMarkers(`${line('code-review')}\n`, sha), ['security-review', 'verify']);
 	assert.deepEqual(
-		missingReviewMarkers(`${line('code-review', 'd'.repeat(64))}\n${line('security-review')}\n`, sha),
+		missingReviewMarkers(`${line('code-review')}\n${line('security-review')}\n${line('verify')}\n`, sha),
+		[]
+	);
+	assert.deepEqual(
+		missingReviewMarkers(`${line('code-review', 'd'.repeat(64))}\n${line('security-review')}\n${line('verify')}\n`, sha),
 		['code-review']
 	);
-	assert.throws(() => missingReviewMarkers('{"kind":"note"}\n', sha), /kind は code-review と security-review だけ/);
+	assert.throws(
+		() => missingReviewMarkers('{"kind":"note"}\n', sha),
+		/kind は code-review と security-review と verify だけ/
+	);
 	assert.throws(
 		() => missingReviewMarkers(`${line('code-review')}\n${line('code-review')}\n`, sha),
 		/code-review が2行ある/
 	);
+});
+
+test('verify のマーカーは同じ kind の行を置き換える', () => {
+	const sha = digest();
+	const next = 'e'.repeat(64);
+	const text = withVerifyMarker(`${line('code-review')}\n${line('verify', next)}\n`, sha);
+	assert.deepEqual(missingReviewMarkers(`${text}${line('security-review')}\n`, sha), []);
+	assert.equal(text.split('\n').filter((row) => row.includes('"verify"')).length, 1);
 });
 
 test('push の --no-verify と、マーカー検査の対象コマンドを分ける', () => {
@@ -100,7 +115,7 @@ test('cycle/events.jsonl だけの commit と merge はレビューマーカー�
 	mkdirSync(join(dir, 'cycle'));
 	writeFileSync(
 		join(dir, 'cycle/pr-review.jsonl'),
-		['code-review', 'security-review'].map((kind) => JSON.stringify({ kind, sha256: first })).join('\n') + '\n'
+		['code-review', 'security-review', 'verify'].map((kind) => JSON.stringify({ kind, sha256: first })).join('\n') + '\n'
 	);
 	git(['add', 'cycle/pr-review.jsonl']);
 	git(['commit', '-m', 'markers']);
@@ -119,11 +134,11 @@ test('cycle/events.jsonl だけの commit と merge はレビューマーカー�
 	writeFileSync(join(dir, 'cycle/events.jsonl'), '{"type":"rewritten"}\n');
 	git(['add', 'cycle/events.jsonl']);
 	git(['commit', '-m', 'rewrite']);
-	assert.deepEqual(reviewGapAt(dir, 'HEAD'), ['code-review', 'security-review']);
+	assert.deepEqual(reviewGapAt(dir, 'HEAD'), ['code-review', 'security-review', 'verify']);
 	writeFileSync(join(dir, 'a.txt'), 'b\n');
 	git(['add', 'a.txt']);
 	git(['commit', '-m', 'code']);
-	assert.deepEqual(reviewGapAt(dir, 'HEAD'), ['code-review', 'security-review']);
+	assert.deepEqual(reviewGapAt(dir, 'HEAD'), ['code-review', 'security-review', 'verify']);
 });
 
 test('最終行の延長は cycle/events.jsonl の追記ではない', () => {

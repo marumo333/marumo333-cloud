@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** HEAD、または pre-push の送信先に、code-review と security-review のマーカーが揃っているか。 */
+/** HEAD、または pre-push の送信先に、code-review と security-review と verify のマーカーが揃っているか。 */
 import { readFileSync } from 'node:fs';
 import { reviewGapAt, pushedShas } from './lib/pr-open.mjs';
 import { workGapAt } from './lib/work-log.mjs';
@@ -21,7 +21,7 @@ for (const sha of shas) {
 	}
 	if (missing.length) {
 		console.error(
-			`[pr-open] ${sha} にマーカーが無い: ${missing.join(', ')}。cycle/pr-review.jsonl に code-review と security-review を、マーカーを除いたツリーの sha256 で書く`
+			`[pr-open] ${sha} にマーカーが無い: ${missing.join(', ')}。自己レビューのあと、マージの前に node scripts/verify.mjs を実行する`
 		);
 		process.exit(1);
 	}

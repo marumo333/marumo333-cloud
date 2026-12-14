@@ -1,4 +1,4 @@
-/** PR を開く前の code-review と security-review。hooks はマーカーを見るだけで、Task は起動しない。 */
+/** PR を開く前の code-review と security-review と verify。hooks はマーカーを見るだけで、Task は起動しない。 */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { extractCodeModeSteps, isCodeModeCommand } from './code-mode.mjs';
@@ -7,7 +7,7 @@ import { expandSimpleAssignments } from './shell-assign.mjs';
 
 export const MARKER_PATH = 'cycle/pr-review.jsonl';
 export const EVENTS_LOG = 'cycle/events.jsonl';
-export const REVIEW_KINDS = ['code-review', 'security-review'];
+export const REVIEW_KINDS = ['code-review', 'security-review', 'verify'];
 
 const GIT_TEXT_MAX = 8 * 1024 * 1024;
 
@@ -133,7 +133,7 @@ function parseMarkers(text) {
 			throw new Error(`cycle/pr-review.jsonl の ${i + 1} 行がオブジェクトではない`);
 		}
 		if (!REVIEW_KINDS.includes(row.kind)) {
-			throw new Error('kind は code-review と security-review だけ');
+			throw new Error('kind は code-review と security-review と verify だけ');
 		}
 		if (found.has(row.kind)) throw new Error(`${row.kind} が2行ある`);
 		if (typeof row.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(row.sha256)) {
@@ -142,6 +142,29 @@ function parseMarkers(text) {
 		found.set(row.kind, row.sha256);
 	}
 	return found;
+}
+
+/**
+ * verify の1行を、このダイジェストで置き換える。
+ * @param {string} text
+ * @param {string} digest
+ */
+export function withVerifyMarker(text, digest) {
+	const kept = [];
+	for (const line of String(text ?? '').split('\n')) {
+		if (!line.trim()) continue;
+		let row;
+		try {
+			row = JSON.parse(line);
+		} catch {
+			kept.push(line);
+			continue;
+		}
+		if (row && row.kind === 'verify') continue;
+		kept.push(line);
+	}
+	kept.push(JSON.stringify({ kind: 'verify', sha256: digest }));
+	return `${kept.join('\n')}\n`;
 }
 
 export function missingReviewMarkers(text, digest) {
