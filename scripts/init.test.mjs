@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FRESH_EVENTS, isTemplateOrigin, planInit, runInit, shouldResetAccumulation, stripLearnings } from './init.mjs';
+import { isTemplateOrigin, planInit, runInit, shouldResetAccumulation, stripLearnings } from './init.mjs';
 
 function root() {
 	return mkdtempSync(join(tmpdir(), 'init-'));
@@ -191,7 +191,7 @@ test('テンプレートの remote では cycle と docs を消さない', () =>
 	const dir = root();
 	put(dir, 'policy/canon.rego', 'package harness.canon\n');
 	put(dir, 'package.json', JSON.stringify({ name: 'marumo-cloud' }));
-	put(dir, 'cycle/events.jsonl', `${FRESH_EVENTS}{"type":"node_state"}\n`);
+	put(dir, 'cycle/events.jsonl', '{"type":"node_state"}\n');
 	put(dir, 'cycle/packets/C-0024.json', '{}\n');
 	put(dir, 'docs/learnings.md', DIARY);
 	put(dir, 'docs/GLOSSARY.md', '# 名詞\n\n残す用語\n');
@@ -216,7 +216,7 @@ test('プロダクトの remote は cycle と docs を空の周に戻す', () =>
 	const dir = root();
 	put(dir, 'policy/canon.rego', 'package harness.canon\n');
 	put(dir, 'package.json', JSON.stringify({ name: 'marumo-cloud' }));
-	put(dir, 'cycle/events.jsonl', `${FRESH_EVENTS}{"type":"node_state","cycle":"C-0024"}\n`);
+	put(dir, 'cycle/events.jsonl', '{"type":"node_state","cycle":"C-0024"}\n');
 	put(dir, 'cycle/required-cycle.json', '残す\n');
 	put(dir, 'cycle/model-routing.yaml', '残す\n');
 	put(dir, 'cycle/code-quality.yaml', '残す\n');
@@ -235,7 +235,7 @@ test('プロダクトの remote は cycle と docs を空の周に戻す', () =>
 		origin: 'https://github.com/example/product'
 	});
 	assert.equal(result.ok, true);
-	assert.equal(readFileSync(join(dir, 'cycle/events.jsonl'), 'utf8'), FRESH_EVENTS);
+	assert.equal(existsSync(join(dir, 'cycle/events.jsonl')), false);
 	assert.equal(readFileSync(join(dir, 'cycle/required-cycle.json'), 'utf8'), '残す\n');
 	assert.equal(readFileSync(join(dir, 'cycle/model-routing.yaml'), 'utf8'), '残す\n');
 	assert.equal(existsSync(join(dir, 'cycle/code-quality.yaml')), false);
@@ -266,7 +266,7 @@ test('プロダクトの remote は --apply が無いと消さない', () => {
 	const dir = root();
 	put(dir, 'policy/canon.rego', 'package harness.canon\n');
 	put(dir, 'package.json', JSON.stringify({ name: 'marumo-cloud' }));
-	put(dir, 'cycle/events.jsonl', `${FRESH_EVENTS}{"type":"node_state"}\n`);
+	put(dir, 'cycle/events.jsonl', '{"type":"node_state"}\n');
 	put(dir, 'cycle/packets/C-0024.json', '{}\n');
 	put(dir, 'docs/learnings.md', DIARY);
 	put(dir, 'docs/software-factory-survey.md', '調査\n');
@@ -288,7 +288,7 @@ test('プロダクトの初期化は検証環境を未確認へ戻し、検証�
 	put(dir, 'policy/canon.rego', 'package harness.canon\n');
 	put(dir, 'package.json', JSON.stringify({ name: 'marumo-cloud' }));
 	put(dir, 'verify-env/index.html', '<p id="status">変更した</p>\n');
-	put(dir, 'cycle/events.jsonl', FRESH_EVENTS);
+	put(dir, 'cycle/events.jsonl', '{"type":"node_state"}\n');
 	put(dir, 'cycle/runtime-verify.jsonl', '{}\n');
 	put(dir, 'cycle/verify-env.png', 'png');
 	put(dir, 'cycle/pr-review.jsonl', '{}\n');
@@ -304,6 +304,7 @@ test('プロダクトの初期化は検証環境を未確認へ戻し、検証�
 	const html = readFileSync(join(dir, 'verify-env/index.html'), 'utf8');
 	assert.match(html, /<p id="status">未確認<\/p>/);
 	assert.equal(html.includes('変更した'), false);
+	assert.equal(existsSync(join(dir, 'cycle/events.jsonl')), false);
 	assert.equal(existsSync(join(dir, 'cycle/runtime-verify.jsonl')), false);
 	assert.equal(existsSync(join(dir, 'cycle/verify-env.png')), false);
 	assert.equal(existsSync(join(dir, 'cycle/pr-review.jsonl')), false);

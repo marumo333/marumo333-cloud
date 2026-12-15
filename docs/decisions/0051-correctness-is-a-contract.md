@@ -22,8 +22,7 @@
   5. **検証用 subagent は起動しない。** Opus 5 は頼まれなくても自分の作業を確認する。
      確認用の subagent（verifier / reflector / 3体）を足すと、同じ差分の読み直しが新しい指摘を足す。
      完了は親が `node scripts/contract-check.mjs` と `node scripts/feature-gate.mjs` を実行して決める。
-  6. **起動回数は機械が拒否する。** 人が明示した `skill:adversarial-review` は新しい周で 1 まで。
-     `skill:verify` と `skill:reflect` は新しい周で 0。merge-base に既にある周は、その回数を超えて増やせない。
-     超えたら `node scripts/review-cap-check.mjs` が失敗し、feature-gate も失敗する。
+  6. **起動回数は台帳で数えない。** 人が明示した追加のモデル席は 1 回。
+     `skill:verify` と `skill:reflect` は起動しない。失敗の記録は `docs/learnings.md` で、必要なときだけ読む。
 - 結果: 型の正解は `tsc --noEmit` の緑。品質の指摘は4分類で1回処理し、直す以外はコードに残さない。確認用の subagent は周を開かない。
 - 関連: [[0016]] [[0038]] [[0050]]

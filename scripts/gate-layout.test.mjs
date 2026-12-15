@@ -6,7 +6,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveGateLayout } from './feature-gate.mjs';
-import { resolveReviewCapDataRoot } from './review-cap-check.mjs';
 
 test('feature-gate の子はスクリプトの隣、policy はデータ根', () => {
 	const layout = resolveGateLayout(pathToFileURL('/tmp/archive/scripts/feature-gate.mjs').href, {
@@ -15,7 +14,6 @@ test('feature-gate の子はスクリプトの隣、policy はデータ根', () 
 	assert.equal(layout.dataRoot, '/work/pr');
 	assert.equal(layout.policy, '/work/pr/policy');
 	assert.equal(layout.contractCheck, '/tmp/archive/scripts/contract-check.mjs');
-	assert.equal(layout.reviewCapCheck, '/tmp/archive/scripts/review-cap-check.mjs');
 });
 
 test('HARNESS_ROOT が無い feature-gate はスクリプトの親をデータ根にする', () => {
@@ -35,64 +33,8 @@ test('feature-gate は手順の禁則キーと日記の写しを拒否する', (
 test('feature-gate はデータ根の scripts ではなく隣の子を起動する', () => {
 	const src = readFileSync(new URL('./feature-gate.mjs', import.meta.url), 'utf8');
 	assert.match(src, /execFileSync\(process\.execPath, \[layout\.contractCheck, layout\.dataRoot\]/);
-	assert.match(src, /execFileSync\(process\.execPath, \[layout\.reviewCapCheck, layout\.dataRoot\]/);
+	assert.doesNotMatch(src, /review-cap-check/);
 	assert.doesNotMatch(src, /join\(layout\.dataRoot, 'scripts\/contract-check\.mjs'\)/);
-	assert.doesNotMatch(src, /join\(layout\.dataRoot, 'scripts\/review-cap-check\.mjs'\)/);
-});
-
-test('review-cap の引数がデータ根で、スクリプト位置より先', () => {
-	const scriptUrl = pathToFileURL('/tmp/archive/scripts/review-cap-check.mjs').href;
-	assert.equal(
-		resolveReviewCapDataRoot({
-			scriptUrl,
-			argv: ['node', 'review-cap-check.mjs', '/work/pr'],
-			env: { HARNESS_ROOT: '/somewhere' }
-		}),
-		'/work/pr'
-	);
-	assert.equal(
-		resolveReviewCapDataRoot({
-			scriptUrl,
-			argv: ['node', 'review-cap-check.mjs'],
-			env: { HARNESS_ROOT: '/work/pr' }
-		}),
-		'/work/pr'
-	);
-	assert.equal(
-		resolveReviewCapDataRoot({
-			scriptUrl: pathToFileURL('/repo/scripts/review-cap-check.mjs').href,
-			argv: ['node', 'review-cap-check.mjs'],
-			env: {}
-		}),
-		'/repo'
-	);
-});
-
-test('review-cap は引数のリポジトリの events を読む', () => {
-	const root = mkdtempSync(join(tmpdir(), 'cap-'));
-	const git = (args) => {
-		const ran = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-		assert.equal(ran.status, 0, `${args.join(' ')}\n${ran.stderr || ran.stdout}`);
-	};
-	git(['init', '-b', 'main']);
-	git(['config', 'user.email', 'cap@example.com']);
-	git(['config', 'user.name', 'cap']);
-	mkdirSync(join(root, 'cycle'));
-	writeFileSync(join(root, 'cycle/events.jsonl'), '');
-	git(['add', 'cycle/events.jsonl']);
-	git(['commit', '-m', 'chore: 空のイベントを置く。']);
-	const dispatch = (seq) =>
-		JSON.stringify({
-			type: 'dispatch',
-			cycle: 'C-0099',
-			node: 'skill:adversarial-review',
-			seq
-		});
-	writeFileSync(join(root, 'cycle/events.jsonl'), `${dispatch(1)}\n${dispatch(2)}\n`);
-	const script = fileURLToPath(new URL('./review-cap-check.mjs', import.meta.url));
-	const ran = spawnSync(process.execPath, [script, root], { encoding: 'utf8' });
-	assert.equal(ran.status, 1);
-	assert.match(`${ran.stderr}`, /上限/);
 });
 
 test('展開した feature-gate は隣の壊れた policy を見ず、データ根を検査する', () => {

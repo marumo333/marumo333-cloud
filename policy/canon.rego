@@ -13,7 +13,7 @@ canon_path(p) if p == ".cursor/hooks.json"
 
 canon_path(p) if startswith(p, ".cursor/hooks/")
 
-# events.jsonl は追記ログ（状態）。正本は必須集合と席のピンだけ。
+# 周の台帳は置かない。正本は必須集合と席のピンだけ。失敗の記録は docs/learnings.md。
 canon_path(p) if p == "cycle/required-cycle.json"
 
 canon_path(p) if p == "cycle/model-routing.yaml"

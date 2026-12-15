@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { EVENTS_LOG, carriedFromEventsAppend, isEventsAppend, treeDigest } from './pr-open.mjs';
+import { treeDigest } from './pr-open.mjs';
 import { SELF_REVIEW_CAP } from './review-disposition.mjs';
 
 export const WORK_LOG = 'cycle/work-log.jsonl';
@@ -276,10 +276,7 @@ function workText(root, rev) {
 function gapsOnRev(root, rev, seen) {
 	if (seen.has(rev)) return ['自己レビューが無い'];
 	seen.add(rev);
-	const gaps = workGaps(workText(root, rev), treeDigest(root, rev));
-	if (!gaps.length) return [];
-	if (carriedFromEventsAppend(root, rev, (parent, seenNow) => gapsOnRev(root, parent, seenNow), seen)) return [];
-	return gaps;
+	return workGaps(workText(root, rev), treeDigest(root, rev));
 }
 
 export function gateWorkLog(root) {
@@ -299,17 +296,7 @@ export function workGapAt(root, sha) {
 			.filter(Boolean);
 		if (cached.length) {
 			const rev = gitOut(root, ['write-tree']).trim();
-			const gaps = workGaps(workText(root, rev), treeDigest(root, rev));
-			if (!gaps.length) return [];
-			if (
-				cached.length === 1 &&
-				cached[0] === EVENTS_LOG &&
-				isEventsAppend(root, 'HEAD', rev) &&
-				gapsOnRev(root, 'HEAD', new Set()).length === 0
-			) {
-				return [];
-			}
-			return gaps;
+			return workGaps(workText(root, rev), treeDigest(root, rev));
 		}
 	}
 	return gapsOnRev(root, sha, new Set());

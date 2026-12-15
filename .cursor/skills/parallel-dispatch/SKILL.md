@@ -34,7 +34,7 @@ description: 計画確認のあと、ファイルが重ならないスライス�
    曖昧なタスクは親が分けてから渡す。検証席へ付け替えない。
 4. subagent への指示に必ず含める: 対象ファイル / 完了条件 / 読むべき ADR・criteria / 禁止事項。
    入力は **packet**（`scripts/harness-query.mjs`）。会話 fork は置かない。
-   effort / escalate は親だけが cycle dispatch に書く。子が同じキーを返したら deny。
+   effort / escalate / seat は packet に載せない。子が同じキーを返したら deny。
 5. 起動は 1メッセージにまとめる。完了後、親が 1 本の PR に統合し、`node scripts/contract-check.mjs` と `node scripts/feature-gate.mjs` を実行する。
    検証用の subagent は起動しない。
 

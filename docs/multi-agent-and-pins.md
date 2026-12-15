@@ -15,7 +15,7 @@ flowchart TB
   end
   subgraph write["届く層"]
     yaml["yaml の役割と effort"]
-    gate["packet の席トークン、review-cap の件数、effort の幅"]
+    gate["packet の席トークンと effort の幅"]
   end
   subgraph dead["起動しない席"]
     agent["検証と内省の定義ファイルは置かない"]
@@ -29,7 +29,7 @@ flowchart TB
 届くもの:
 
 - 役割と effort と grok-4.7-xhigh。書く場所は yaml。ゲートの OPA は席トークンを見る。
-- dispatch を書いたときの席（`parent` / `implement` / `plan` / `review`）、新しい周の件数（`scripts/lib/review-cap.mjs`）、effort の幅（`scripts/lib/packet-policy.mjs`）。製品スラッグは grok-4.7-xhigh だけを書く。
+- 席（`parent` / `implement` / `plan` / `review`）と effort の幅（`scripts/lib/packet-policy.mjs`）。製品スラッグは grok-4.7-xhigh だけを書く。追加のモデル席は人が明示した1回まで。
 - 席の名前は役割だけである。モデルの族名は入場語彙にしない。
 
 置かないもの:
@@ -38,7 +38,7 @@ flowchart TB
 - 席の無いスラッグ。`sonnet_pin` は参照する skill が無かったので yaml から外した。`fable_pin` と `grok_task` も、ホストを Cursor に固定するので外した。
 - ゲートの deny の中の製品スラッグ。ランナーが渡した文字列を、このリポジトリは解決しない。
 
-`dispatch_seats` は `parent` / `implement` / `plan` / `review` だけを書く。yaml は実行時にパースされない。実行される写しは `scripts/lib/packet-policy.mjs` の `SEATS` と `packet.rego` の `seats` と `scripts/cycle-record.mjs` である。この3つは同じ役割名にする。
+`dispatch_seats` は `parent` / `implement` / `plan` / `review` だけを書く。yaml は実行時にパースされない。実行される写しは `scripts/lib/packet-policy.mjs` の `SEATS` と `packet.rego` の `seats` である。この2つは同じ役割名にする。
 
 ## クラウドも手元も質問しない
 
@@ -53,9 +53,9 @@ commit hook はホストを聞かない。Cursor の hook も聞かない。git 
 | 面 | 何をするか | どこに置くか |
 | --- | --- | --- |
 | 実行 | 計画確認のあと、ファイルが重ならないスライスを grok-4.7-xhigh で同時に進める。重なるファイルは親が書く。枝に分けて後からマージする十数体は入れない。完成は 1 本の PR。状態は実行の一覧で見る | ホストの実行一覧。このリポジトリは一覧の HTML を描かない |
-| 制御 | 誰が判断してよいか、何を git に残すか、何を機械が落とすか、1周をどう数えるか | このリポジトリの席、正本、ゲート、cycle |
+| 制御 | 誰が判断してよいか、何を git に残すか、何を機械が落とすか | このリポジトリの席、正本、ゲート |
 
-数十体を `packet.rego` の席に足すと、実行の並列と、判断の増殖が同じ規則になる。このリポジトリが止めたのは後者である。`C-0012` は adversarial の dispatch が 15 件だった。いまの review-cap は、人が明示したレビューを新しい周で 1 回、verify と reflect を 0 回にする。Cursor のクラウドが持つ検証環境は、`start` が配る画面である。親は Grok Bot を1回起動して操作する。モデルは grok-4.7-xhigh。PR の前の code-review と security-review はマーカーで見る。review-cap は変えない。毎タスクの追加席にはしない。
+数十体を `packet.rego` の席に足すと、実行の並列と、判断の増殖が同じ規則になる。このリポジトリが止めたのは後者である。追加のモデル席は人が明示した1回まで。verify と reflect は起動しない。Cursor のクラウドが持つ検証環境は、`start` が配る画面である。親は Grok Bot を1回起動して操作する。モデルは grok-4.7-xhigh。PR の前の code-review と security-review はマーカーで見る。毎タスクの追加席にはしない。
 
 論文は、役割を分けることと、席を増やすことが同じ結果にならない、と分かれている。
 
@@ -63,6 +63,6 @@ commit hook はホストを聞かない。Cursor の hook も聞かない。git 
 - Agentless は、局所化、修正、検証の三段階を LLM に次の行動を選ばせずに行い、投稿時点の SWE-bench Lite で公開エージェントより高い修復率と低い費用を報告している（Xia et al., 2024。[arXiv:2407.01489](https://arxiv.org/abs/2407.01489)）。固定した手順は、自律的な多体に必ず負けるわけではない。
 - MAST は、7 つの多体フレームワークの軌跡から失敗を 14 様式に分け、設計の不備、エージェント間のずれ、検証の不足にまとめている。単体に対する利得はしばしば小さく、対話手順の小変更では足りないと報告している（Cemri et al., NeurIPS 2025。[arXiv:2503.13657](https://arxiv.org/abs/2503.13657)）。
 
-したがって、計画確認のあと、ファイルが重ならないスライスは grok-4.7-xhigh で同時に進める。重なるファイルは親が書く。完成は 1 本の PR のままである。枝に分けて後からマージする十数体は、この既定に入れない。常時席を数十体にすることでもない。review-cap は変えない。一覧はホストの実行一覧が持つ。このリポジトリが持つのは、その実行を何席まで許可し、完了を契約と feature-gate で落とすかである。
+したがって、計画確認のあと、ファイルが重ならないスライスは grok-4.7-xhigh で同時に進める。重なるファイルは親が書く。完成は 1 本の PR のままである。枝に分けて後からマージする十数体は、この既定に入れない。常時席を数十体にすることでもない。追加のモデル席は人が明示した1回まで。一覧はホストの実行一覧が持つ。このリポジトリが持つのは、その実行を何席まで許可し、完了を契約と feature-gate で落とすかである。
 
 `docs/software-factory-survey.md` の結論とも重なる。ガバナンスのレーンに製品の UI と依存を混ぜない。

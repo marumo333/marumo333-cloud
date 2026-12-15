@@ -1,6 +1,6 @@
 # AGENTS.md
 
-このリポジトリの開発は Cursor のクラウドで閉じる。Grok Bot が画面を押す。エージェントのフォルダは `.cursor/` だけである。対象は席・正本・ゲート・cycle。人が毎回開くのはこのファイル一つである。手順の [`TEMPLATE.md`](TEMPLATE.md)、用語の [`docs/GLOSSARY.md`](docs/GLOSSARY.md)、その変更が触る ADR は、変更がそこを辿るときだけ開く。契約はこのファイルと `.cursor/skills`。人の判断は [`docs/decisions/`](docs/decisions/) と [`docs/learnings.md`](docs/learnings.md) に残す。ここに無い名前は作らない。モデルは grok-4.7-xhigh。実装の前に、親は `node scripts/work-log.mjs choose` のセッションで番号か自由記述を入れる。推奨は1つ。paths は今の実装差分と一致し、既存はその依存と一致する。commit の hook と CI はこのゲートを実行し、CI は main のゲートも実行する。作業 PR のマージは、これまでどおり承認である。
+このリポジトリの開発は Cursor のクラウドで閉じる。Grok Bot が画面を押す。エージェントのフォルダは `.cursor/` だけである。対象は席・正本・ゲート・cycle。人が毎回開くのはこのファイル一つである。手順の [`TEMPLATE.md`](TEMPLATE.md)、用語の [`docs/GLOSSARY.md`](docs/GLOSSARY.md)、その変更が触る ADR は、変更がそこを辿るときだけ開く。契約はこのファイルと `.cursor/skills`。人の判断は [`docs/decisions/`](docs/decisions/) と [`docs/learnings.md`](docs/learnings.md) に残す。ここに無い名前は作らない。モデルは grok-4.7-xhigh。実装の前に、親は `node scripts/work-log.mjs choose` のセッションで番号か自由記述を入れる。推奨は1つ。paths は今の実装差分と一致し、既存はその依存と一致する。commit の hook と CI はこのゲートを実行し、CI は main のゲートも実行する。失敗の記録は `docs/learnings.md`。必要なときだけ読む。全文は毎ターン読まない。
 
 ## 守ること
 
@@ -22,7 +22,7 @@ Node.js 製のガバナンスハーネス。npm 依存パッケージは無い�
 - Node.js 22 系 + pnpm 10.34.10（corepack 経由）。追加の言語ランタイムは不要。
 - ゲート（feature-gate / OPA）は **Linux amd64 専用**。`scripts/ensure-opa.mjs` が OPA v1.23.2 を `.tools/opa` に digest 検証付きで取得する（`.tools/` は gitignore）。macOS / Windows / Linux arm64 では動かない。
 - 一致行検索の `rg` も同じ。`scripts/ensure-rg.mjs` が ripgrep 15.2.0 の musl バイナリを `.tools/rg` に tarball とバイナリの digest で固定する。PATH の `rg` と `apt-get` は使わない。
-- `scripts/feature-gate.mjs` は末尾で、自分の隣の `contract-check.mjs` と `review-cap-check.mjs` を呼ぶ。policy と契約と `cycle/events.jsonl` の根は `HARNESS_ROOT`（無ければスクリプトの親）。契約は `node_modules/typescript` が要る。CI は `pnpm install` のあと、`origin/main` の `feature-gate.mjs` をチェックアウトへ向ける。`opa test` の policy は PR の `policy/`。tsc は PR の `node_modules` を、展開した scripts の隣に結ぶ。コミット主語の検査も `origin/main` の lint を使う。
+- `scripts/feature-gate.mjs` は末尾で、自分の隣の `contract-check.mjs` を呼ぶ。policy と契約の根は `HARNESS_ROOT`（無ければスクリプトの親）。契約は `node_modules/typescript` が要る。CI は `pnpm install` のあと、`origin/main` の `feature-gate.mjs` をチェックアウトへ向ける。`opa test` の policy は PR の `policy/`。tsc は PR の `node_modules` を、展開した scripts の隣に結ぶ。コミット主語の検査も `origin/main` の lint を使う。
 - OPA バイナリの取得には GitHub Releases への外向き通信が必要。初回の `node scripts/feature-gate.mjs` 実行時に遅延ダウンロードされる。
 - 例示、列挙、モデル検査、証明は `pnpm test` が分ける。モデル検査は Java と TLC 2.18、証明は zstd と Lean 4.36.0 である。どちらも Linux amd64 で、digest は `scripts/ensure-tlc.mjs` と `scripts/ensure-lean.mjs` にある。プロダクトの DB は `formal/` の対象ではない。CI は単体テストの前に zstd、Java、git、OpenSSL、libzstd を入れる。クラウドの install も git、OpenSSL、libzstd を apt で入れる。
 

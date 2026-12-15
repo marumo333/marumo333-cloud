@@ -30,4 +30,4 @@ node scripts/code-mode.mjs \
 - hooks から Task を起動する。
 - Anthropic の cache TTL を正本に書く。
 
-使ったら `cycle` に任意記録してよい。必須ノードではない。
+台帳は書かない。失敗の記録は `docs/learnings.md` で、必要なときだけ読む。

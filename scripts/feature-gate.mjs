@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * OPA の検査と契約、レビュー上限、プロダクト差分。Feature 票は使わない。
+ * OPA の検査と契約、プロダクト差分。Feature 票は使わない。
  * canon はハーネスの正本。features/ src/ app/ apps/ crates/ は product_path。
- * 子スクリプトは import.meta.url の隣。policy と契約と events の根は HARNESS_ROOT。
+ * 子スクリプトは import.meta.url の隣。policy と契約の根は HARNESS_ROOT。
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -32,7 +32,6 @@ export function resolveGateLayout(scriptUrl, env = process.env) {
 		dataRoot,
 		policy,
 		contractCheck: join(scriptDir, 'contract-check.mjs'),
-		reviewCapCheck: join(scriptDir, 'review-cap-check.mjs'),
 		oracleCheck: join(scriptDir, 'requirement-oracle.mjs')
 	};
 }
@@ -44,10 +43,10 @@ const FORBIDDEN_LEARNED_BUILTIN = /\b(http\.send|opa\.runtime|net\.lookup_ip_add
 const PACKAGE_HOME = {
 	'harness.canon': 'canon.rego',
 	'harness.canon_test': 'canon_test.rego',
-	'cycle.admission': 'cycle.rego',
-	'cycle.admission_test': 'cycle_test.rego',
 	'packet.canon': 'packet.rego',
-	'packet.canon_test': 'packet_test.rego'
+	'packet.canon_test': 'packet_test.rego',
+	'cycle.admission': 'cycle.rego',
+	'cycle.admission_test': 'cycle_test.rego'
 };
 
 const args = process.argv.slice(2);
@@ -69,11 +68,14 @@ const PACKAGE_HOME_FILES = new Set(Object.values(PACKAGE_HOME));
 const RESOLVED_NS = {
 	'data.harness.canon': 'canon.rego',
 	'data.harness.canon_test': 'canon_test.rego',
-	'data.cycle.admission': 'cycle.rego',
-	'data.cycle.admission_test': 'cycle_test.rego',
 	'data.packet.canon': 'packet.rego',
-	'data.packet.canon_test': 'packet_test.rego'
+	'data.packet.canon_test': 'packet_test.rego',
+	'data.cycle.admission': 'cycle.rego',
+	'data.cycle.admission_test': 'cycle_test.rego'
 };
+
+/** 台帳の規則は無い。main の feature-gate がファイルを要求する間だけ、欠落を許す。 */
+const OPTIONAL_NS = new Set(['data.cycle.admission', 'data.cycle.admission_test']);
 
 function walkRego(dir, fn) {
 	if (!existsSync(dir)) return;
@@ -107,6 +109,7 @@ function assertResolvedNamespaces() {
 	const ns = parsed.namespaces || {};
 	for (const [name, home] of Object.entries(RESOLVED_NS)) {
 		const files = (ns[name] || []).map(relToPolicy);
+		if (files.length === 0 && OPTIONAL_NS.has(name)) continue;
 		if (files.length !== 1 || files[0] !== home) {
 			fail(`名前空間 ${name} の正本は ${home} のみ（実際 ${JSON.stringify(files)}）`);
 		}
@@ -206,11 +209,6 @@ if (import.meta.url === entry) {
 	execFileSync(process.execPath, [layout.contractCheck, layout.dataRoot], {
 		stdio: 'inherit',
 		cwd: ROOT
-	});
-	execFileSync(process.execPath, [layout.reviewCapCheck, layout.dataRoot], {
-		stdio: 'inherit',
-		cwd: ROOT,
-		env: { ...process.env, HARNESS_ROOT: layout.dataRoot }
 	});
 	runProductDiff(layout);
 	let missingChoice;

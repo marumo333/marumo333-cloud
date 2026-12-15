@@ -47,9 +47,6 @@ const SCAFFOLD = {
 
 const HEADINGS = ['AGENTS.md', 'docs/GLOSSARY.md', 'ACTIONS.md'];
 
-export const FRESH_EVENTS =
-	'{"t":"2026-08-14T00:00:00Z","type":"cycle_open","cycle":"C-0001","source":"template"}\n';
-
 const TEMPLATE_ORIGIN = /marumo333\/(?:marumo333-cloud|cursor-harness)(?:\.git)?$/;
 
 export function isTemplateOrigin(origin) {
@@ -137,7 +134,7 @@ export function planInit(root) {
 	};
 }
 
-const CYCLE_KEEP = new Set(['required-cycle.json', 'model-routing.yaml', 'events.jsonl']);
+const CYCLE_KEEP = new Set(['required-cycle.json', 'model-routing.yaml']);
 const DOCS_KEEP = new Set(['learnings.md', 'multi-agent-and-pins.md', 'GLOSSARY.md']);
 
 function relPath(root, abs) {
@@ -196,14 +193,6 @@ function resetAccumulation(root, apply) {
 			touched.push(rel);
 		}
 		if (apply) pruneEmpty(cycleDir, cycleDir);
-		const eventsPath = join(cycleDir, 'events.jsonl');
-		if (!existsSync(eventsPath)) {
-			if (apply) writeFileSync(eventsPath, FRESH_EVENTS);
-			touched.push('cycle/events.jsonl');
-		} else if (readFileSync(eventsPath, 'utf8') !== FRESH_EVENTS) {
-			if (apply) writeFileSync(eventsPath, FRESH_EVENTS);
-			touched.push('cycle/events.jsonl');
-		}
 	}
 	const docsDir = join(root, 'docs');
 	if (existsSync(docsDir)) {
