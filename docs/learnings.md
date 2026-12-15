@@ -1511,4 +1511,21 @@
 
 - 過去の日付付きの日記に、外した台帳の手順が残る。それは当時の記録なので、今の手順としては読まない。`policy/cycle.rego` は入場の規則を持たない。main の feature-gate がこの名前空間のファイルを要求するので、その要求が main から外れるまで空の package として残す。
 
+---
+
+## 2026-12-15 — README の図は中心の円
+
+**問い**
+
+- 箱を並べた図を、中心の円にして、条件の破線だけを動かせるか。図の plugin は README で動くか。
+
+**効いた**
+
+- GitHub の README は JavaScript を実行しない。Mermaid、D2、Excalidraw は書き出しで、README の中では動かない。動きとして残るのは GIF である。中心の円を主体にし、実線は止め、破線だけを 8 フレームで流した。次の周へは戻さない。監査の辺は実線だけなので 1 フレームのままである。
+
+**失敗 / リスク**
+
+- 図の文言を変えたら、`docs/architecture/*.mmd` と `node scripts/render-architecture-gif.mjs` の両方を直す。描き直しには Python の Pillow と、WenQuanYi Micro Hei が要る。
+
+
 
