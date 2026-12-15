@@ -10,12 +10,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = process.env.HARNESS_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
-const OPA_VERSION = '1.8.0';
+const OPA_VERSION = '1.23.2';
 const TOOLS = join(ROOT, '.tools');
 
-/** opa_linux_*_static v1.8.0. arm64 は未ピンのため拒否。 */
+/** opa_linux_*_static v1.23.2. arm64 は未ピンのため拒否。 */
 const DIGESTS = {
-	linux_amd64: '1359b1bff233fc0a290066e864c75b8158e52756319757b6854df467fe7fc146'
+	linux_amd64: '287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b'
 };
 
 function sha256(path) {
