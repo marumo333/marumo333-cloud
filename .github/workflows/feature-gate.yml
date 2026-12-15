@@ -12,7 +12,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: pnpm
-        run: corepack enable && corepack prepare pnpm@10.33.3 --activate && pnpm install --frozen-lockfile
+        run: corepack enable && corepack prepare pnpm@10.34.10 --activate && pnpm install --frozen-lockfile
       - name: チェックアウトのゲートを実行する
         run: HARNESS_ROOT="${GITHUB_WORKSPACE}" node scripts/feature-gate.mjs
       - name: エージェントの出力を要件で確かめる
@@ -30,7 +30,7 @@ jobs:
           fi
           HARNESS_ROOT="${data_root}" node "${gate}"
       - name: 証明とモデル検査の実行環境
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq zstd openjdk-21-jre-headless
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zstd openjdk-21-jre-headless git openssl libzstd1
       - name: ハーネス単体テスト
         run: node scripts/run-harness-tests.mjs
       - name: コミット主語を検査する
