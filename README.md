@@ -21,8 +21,8 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 - 席: 親は grok-4.7-xhigh。検証は親が契約と feature-gate を実行する。検証用の subagent は出さない
 - 機能の正本は `features/<slug>/` の振る舞いとテスト。機能ごとに ADR、レビュー、proposed、admitted は作らない
 - ゲート: `node scripts/feature-gate.mjs`。OPA は policy のテスト、差分パスの分類、マージ後の入場、dispatch の deny を評価する。契約の入出力と作業ログは Node が見る。自己改善ループそのものではない。例示、列挙、モデル検査、証明は互いの合格を兼ねず、`pnpm test` が分ける（[ADR 0054](docs/decisions/0054-four-verification-roles.md)）
-- 管理: 人間のマージが承認を `cycle/events.jsonl` に載せる。次の周は、承認があることと、開いている `cycle/` の PR が無いことで開く。省略率と Feature 件数は見ない
-- 再起: 人間が作業の PR をマージすると承認をマージ先へ直接載せる。入場が通れば次の cycle が開く。記録用の PR は開かない。Feature 票は開かない。エージェントは自動起動しない
+- 管理: 失敗の記録は `docs/learnings.md`。必要なときだけ読む。全文は毎ターン読まない
+- 再起: 人間が作業の PR をマージしても、次の周の台帳は開かない。Feature 票は開かない。エージェントは自動起動しない
 - パッケージ: pnpm（[ADR 0041](docs/decisions/0041-pnpm-package-manager.md)）
 - commit: hook 必須。主語は `feat:` / `fix:` / `docs:` 等 + 日本語（[ADR 0042](docs/decisions/0042-always-on-precommit-ja-conventional.md)）
 
@@ -43,10 +43,10 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 
 ## アーキテクチャ
 
-このハーネスは席・ゲート・cycle で回る。入力は人間の依頼と `features/<slug>/` の振る舞い、
+このハーネスは席とゲートで進む。入力は人間の依頼と `features/<slug>/` の振る舞い、
 実行は席、token効率化は code-mode と packet、品質ゲートは hooks と feature-gate、
-成果は振る舞いのテストと `docs/decisions/` と policy、フィードバックは人間がマージした次の cycle である。
-監査の主体は親である。モデルは grok-4.7-xhigh。Uber の Gateway や艦隊は置かない。feature-gate は OPA のテスト、契約の実行、要件オラクル、レビュー上限、作業ログ、要件か設計の入出力を実行する。`features/` `src/` `app/` `apps/` の差分は振る舞いのテストと `tsc --noEmit`、`crates/` は `cargo test` を見る。正本へは書かない。
+成果は振る舞いのテストと `docs/decisions/` と policy、失敗の記録は `docs/learnings.md` で必要なときだけ読む。
+監査の主体は親である。モデルは grok-4.7-xhigh。Uber の Gateway や艦隊は置かない。feature-gate は OPA のテスト、契約の実行、要件オラクル、作業ログ、要件か設計の入出力を実行する。`features/` `src/` `app/` `apps/` の差分は振る舞いのテストと `tsc --noEmit`、`crates/` は `cargo test` を見る。正本へは書かない。
 
 図は [`docs/architecture/`](docs/architecture/) のアーキテクチャ概要。実線は実行、破線は条件付きか判定のみ。編集する正は同ディレクトリの mermaid（[`review-overview.mmd`](docs/architecture/review-overview.mmd) ほか）。README には画像だけを出す。
 
@@ -54,11 +54,11 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 
 以前は、契約が特定のモデル名を書き、動く入口は Cursor だけだった。いまは、クラウドの起動が git clone のあと初期化する。
 
-初期化のコマンドは `node scripts/init.mjs --product` である。これは消すファイルの一覧を出すだけで、ファイルは残す。プロダクトの remote で実際に戻すのは `node scripts/init.mjs --product --apply` だけである。そのとき `cycle/events.jsonl` は空の `C-0001` になり、正本の yaml は残る。`docs/` は日付付きの日記と、決定以外の調査や図を落とす。`docs/decisions/` は残す。このテンプレートの remote では消さない。フォークしただけでは消えない。
+初期化のコマンドは `node scripts/init.mjs --product` である。これは消すファイルの一覧を出すだけで、ファイルは残す。プロダクトの remote で実際に戻すのは `node scripts/init.mjs --product --apply` だけである。そのとき周の台帳は残さず、正本の yaml は残る。`docs/` は日付付きの日記と、決定以外の調査や図を落とす。`docs/decisions/` は残す。このテンプレートの remote では消さない。フォークしただけでは消えない。
 
 依存の `pnpm install` は git hooks を書く。クラウドも手元もプロバイダとモデルは聞かない。入口は `AGENTS.md` と `.cursor/` を読む。実行モデルは grok-4.7-xhigh。答えは共有の yaml に書く。
 
-モデルとレビューのあと、人間が作業の PR をマージすると承認をそのマージ先の `cycle/events.jsonl` へ直接載せる。入場が通るとき次の cycle が開く。開いた `cycle/` の PR があるあいだは次周を開かない。記録用の PR は開かない。枝が `cycle/` のマージでは、承認も次周も書かない。
+モデルとレビューのあと、人間が作業の PR をマージする。次の周の台帳は開かない。失敗の記録は `docs/learnings.md` で、必要なときだけ読む。
 
 ![入口の as-is と to-be](docs/architecture/host-entry-as-is-to-be.gif)
 
@@ -84,13 +84,13 @@ feature-gate は判定であり、正本へは書かない。正本へ入るの�
 
 席と強制の層。子へ渡すのは packet だけ。会話履歴と `docs/learnings.md` の全文は継がない。
 hooks を踏むのは実装の commit。feature-gate は判定であり正本へは書かない。
-`packet.canon` の deny は `cycle-record` が dispatch を書くときに評価する。差分が canon のパスを含むとき、その dispatch の stay は拒否する。被覆率にはしない。
+`packet.canon` の deny は `harness-query` が packet を書くときに評価する。差分が canon のパスを含むとき、その stay は拒否する。被覆率にはしない。失敗の記録は `docs/learnings.md` で、必要なときだけ読む。
 
 ![ランタイム](docs/architecture/runtime-overview.gif)
 
 ### 再起的自己改善
 
-人間のマージが点火する。cycle-after-merge は承認を記録し、入場が通るとき次の cycle を開く。入場は、承認があることと、開いている `cycle/` の PR が無いことである。省略率と Feature 件数は見ない。記録はマージ先へ直接載る。記録用の PR は開かない。Feature 票は作らない。エージェントは自動起動しない。正本に残るのは `docs/decisions` と `features/<slug>/` だけ。
+人間がマージしても、次の周は開かない。Feature 票は作らない。エージェントは自動起動しない。正本に残るのは `docs/decisions` と `features/<slug>/` だけ。失敗の記録は `docs/learnings.md` で、必要なときだけ読む。
 
 ![再起的自己改善](docs/architecture/self-improve-flow.gif)
 
@@ -102,10 +102,10 @@ AGENTS.md         契約
 docs/decisions/   人の判断
 docs/GLOSSARY.md  用語。ここに無い名前は作らない
 docs/learnings.md 実行のメモ
-cycle/            cycle の記録と席のピン
-policy/           OPA。テスト、パス分類、マージ後の入場、dispatch の deny
+cycle/            作業ログ、印、画面検証、席のピン
+policy/           OPA。テスト、パス分類、packet の deny
 formal/           例示、列挙、モデル検査、証明。プロダクトの DB ではない
-scripts/          feature-gate、cycle-after-merge、cycle-record、githooks
+scripts/          feature-gate、harness-query、githooks
 ```
 
 プロダクトの始め方は [TEMPLATE.md](TEMPLATE.md) の「プロダクトを始める」。人の判断は [`docs/decisions/`](docs/decisions/)。

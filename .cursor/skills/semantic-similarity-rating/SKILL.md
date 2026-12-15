@@ -219,5 +219,5 @@ LLM に `1`〜`5` の整数だけを答えさせない。自由文のあと別 L
 
 - Feature 票、追加の席、検証用 subagent は作らない
 - 完了は `node scripts/feature-gate.mjs` の出口。モデルの「問題ない」は成功にしない
-- cycle のノードは増やさない。`cycle/required-cycle.json` に無い名前は記録しない
+- `cycle/required-cycle.json` にノードを足さない
 - ハーネス用語は `docs/GLOSSARY.md` に無い名前を増やさない。調査の尺度名はこの skill 内だけの手順語とし、用語集には足さない。席・policy・cycle ノードは増やさない

@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertAdrPaths, buildPacket, nextDispatchSeq, writePacket } from './lib/harness-query.mjs';
+import { assertAdrPaths, buildPacket, writePacket } from './lib/harness-query.mjs';
 import { knownNodes, loadRequiredCycle, requiredModeFor } from './lib/packet-policy.mjs';
 
 const ROOT = process.env.HARNESS_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,15 +31,6 @@ function gitDiffStat() {
 	}
 }
 
-function loadEvents() {
-	const abs = join(ROOT, 'cycle', 'events.jsonl');
-	if (!existsSync(abs)) return [];
-	return readFileSync(abs, 'utf8')
-		.split('\n')
-		.filter(Boolean)
-		.map((l) => JSON.parse(l));
-}
-
 const cycle = arg('cycle');
 const node = arg('node');
 const feature = arg('feature', null);
@@ -55,8 +45,8 @@ try {
 	const required = requiredModeFor(graph, node);
 	if (context_mode !== required) throw new Error(`context_mode は ${required}`);
 	assertAdrPaths(ROOT, adr_paths);
-	const events = loadEvents();
-	seq = String(seq ? nextDispatchSeq(events, cycle, node, Number(seq)) : nextDispatchSeq(events, cycle, node));
+	seq = seq ? Number(seq) : 1;
+	if (!Number.isInteger(seq) || seq < 1) throw new Error('seq は 1 以上');
 	if (diff_stat == null) diff_stat = gitDiffStat();
 	const catalog_hits = [];
 	const packet = buildPacket({

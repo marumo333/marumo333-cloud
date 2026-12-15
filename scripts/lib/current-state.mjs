@@ -34,7 +34,7 @@ export function currentFigure(root) {
 	if (existsSync(join(root, 'formal'))) {
 		lines.push('  roles["例示、列挙、モデル検査、証明"]', '  gate --> roles');
 	}
-	lines.push('  merge["作業 PR のマージが承認"]', '  gate --> merge');
+	lines.push('  merge["人間が作業の PR をマージする"]', '  gate --> merge');
 	return `${lines.join('\n')}\n`;
 }
 

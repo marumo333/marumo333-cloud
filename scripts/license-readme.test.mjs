@@ -115,17 +115,25 @@ test('README はアーキテクチャ概要の画像だけを示し、mermaid �
 				/重ならないスライスは grok-4\.7-xhigh/.test(b) &&
 				/IMP --> Hook/.test(b) &&
 				/判定のみ/.test(b) &&
-				/cycle-record/.test(b) &&
-				/Rec --> Packet/.test(b) &&
+				/harness-query/.test(b) &&
+				/Qry --> Packet/.test(b) &&
+				!/cycle-record/.test(b) &&
 				!/Gate -.->\|"判定のみ"\| Packet/.test(b)
 		),
-		'ランタイム図は feature-gate を判定のみにし、packet deny は cycle-record が評価する'
+		'ランタイム図は feature-gate を判定のみにし、packet deny は harness-query が評価する'
 	);
 	assert.doesNotMatch(readme, /canon 変更のゲート/);
 	assert.equal(sources.some((b) => /CT --> FG/.test(b)), false);
 	assert.ok(
-		sources.some((b) => /cycle-after-merge/.test(b) && /エージェントは自動起動しない/.test(b) && /次の cycle/.test(b) && /Feature 票は作らない/.test(b)),
-		'自己改善図は cycle-after-merge と次の cycle と自動起動しないを含む'
+		sources.some(
+			(b) =>
+				/エージェントは自動起動しない/.test(b) &&
+				/Feature 票は作らない/.test(b) &&
+				/docs\/learnings\.md/.test(b) &&
+				!/cycle-after-merge/.test(b) &&
+				!/次の cycle/.test(b)
+		),
+		'自己改善図は自動起動しないと Feature 票は作らないと learnings を含み、次の cycle を含まない'
 	);
 	assert.ok(sources.some((b) => /features\/slug/.test(b) && /docs\/decisions/.test(b)), '正本のラベルは features/slug と docs/decisions');
 });

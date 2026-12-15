@@ -132,7 +132,8 @@ test('エージェントの入口は .cursor だけである', () => {
 	assert.equal(hasForeignModel(hostFig), false);
 	assert.match(read('README.md'), /docs\/architecture\/host-entry-as-is-to-be\.gif/);
 	assert.match(read('README.md'), /git clone のあと初期化/);
-	assert.match(read('README.md'), /cycle\/events\.jsonl/);
+	assert.match(read('README.md'), /docs\/learnings\.md/);
+	assert.doesNotMatch(read('README.md'), /cycle\/events\.jsonl/);
 	assert.match(read('README.md'), /docs\/decisions\//);
 	assert.match(read('README.md'), /テンプレートの remote では消さない/);
 	assert.match(read('.gitignore'), /!\.cursor\/environment\.json/);
@@ -179,7 +180,8 @@ test('重ならないスライスは計画確認のあと grok-4.7-xhigh で同�
 	const pins = read('docs/multi-agent-and-pins.md');
 	assert.match(pins, /重なるファイルは親が書く/);
 	assert.match(pins, /1 本の PR/);
-	assert.match(pins, /review-cap は変えない/);
+	assert.match(pins, /追加のモデル席は人が明示した1回まで/);
+	assert.doesNotMatch(pins, /review-cap/);
 
 	const readme = read('README.md');
 	assert.match(readme, /重なるファイルは親が書く/);

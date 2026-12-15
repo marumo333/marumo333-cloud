@@ -16,7 +16,8 @@ test('現状の図は入口とゲートと承認を1枚に描く', () => {
 	assert.match(figure, /flowchart TB/);
 	assert.match(figure, /AGENTS\.md/);
 	assert.match(figure, /feature-gate/);
-	assert.match(figure, /作業 PR のマージが承認/);
+	assert.match(figure, /人間が作業の PR をマージする/);
+	assert.doesNotMatch(figure, /作業 PR のマージが承認/);
 	assert.doesNotMatch(figure, /要件オラクル/);
 	assert.doesNotMatch(figure, /例示、列挙、モデル検査、証明/);
 });

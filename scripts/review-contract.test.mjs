@@ -60,8 +60,8 @@ test('CI は main の検査ロジックを PR ツリーに向け、policy は PR
 test('席ルーティングは検証 subagent を出さない', () => {
 	const budget = read('.cursor/skills/harness-api-budget/SKILL.md');
 	assert.match(budget, /verifier \/ reflector \/ 3体は起動しない/);
-	assert.match(budget, /新しい周で1回まで/);
-	assert.match(budget, /新しい周で0回/);
+	assert.match(budget, /追加のモデル席は1回まで/);
+	assert.match(budget, /skill:verify` と `skill:reflect` は起動しない/);
 });
 
 test('security-reviewer は毎タスクでは起動しない', () => {

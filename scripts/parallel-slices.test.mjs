@@ -5,7 +5,6 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hasForeignModel, planParallelSlices } from './lib/parallel-slices.mjs';
-import { DISPATCH_CAP } from './lib/review-cap.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const routingText = readFileSync(join(ROOT, 'cycle', 'model-routing.yaml'), 'utf8');
@@ -159,9 +158,6 @@ test('同時実行できる実装エージェントの数値上限は無い', ()
 	assert.equal(got.pr_count, 1);
 	const src = readFileSync(join(ROOT, 'scripts', 'lib', 'parallel-slices.mjs'), 'utf8');
 	assert.doesNotMatch(src, /MAX_AGENTS|IMPLEMENT_AGENT_CAP|maxAgents\s*=\s*\d+/);
-	assert.equal(DISPATCH_CAP['skill:adversarial-review'], 1);
-	assert.equal(DISPATCH_CAP['skill:verify'], 0);
-	assert.equal(DISPATCH_CAP['skill:reflect'], 0);
 });
 
 test('CLI は計画 JSON を判定する', () => {
