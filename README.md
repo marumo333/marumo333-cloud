@@ -46,7 +46,7 @@ commit ガードは `--no-verify` と `-n` に加え、同じコマンドの単�
 このハーネスは席とゲートで進む。入力は人間の依頼と `features/<slug>/` の振る舞い、
 実行は席、token効率化は code-mode と packet、品質ゲートは hooks と feature-gate、
 成果は振る舞いのテストと `docs/decisions/` と policy、失敗の記録は `docs/learnings.md` で必要なときだけ読む。
-監査の主体は親である。モデルは grok-4.7-xhigh。Uber の Gateway や艦隊は置かない。feature-gate は OPA のテスト、契約の実行、要件オラクル、作業ログ、要件か設計の入出力を実行する。`features/` `src/` `app/` `apps/` の差分は振る舞いのテストと `tsc --noEmit`、`crates/` は `cargo test` を見る。正本へは書かない。
+監査の主体は親である。モデルは grok-4.7-xhigh。Uber の Gateway や艦隊は置かない。feature-gate は OPA のテスト、契約の実行、要件オラクル、作業ログ、要件か設計の入出力を実行する。`features/` `src/` `app/` `apps/` の差分は振る舞いのテストと `tsc --noEmit`、`crates/` は `cargo test` を見る。入れ子の tsconfig は、その木を型検査する CI が無いと失敗する。正本へは書かない。
 
 図は [`docs/architecture/`](docs/architecture/) のアーキテクチャ概要。中心の円がその図の主体で、周りの節へ実線が実行、破線が条件である。破線は GIF の中で流れる。実線は止まっている。GitHub の README は図の plugin を実行しないので、動きは GIF に焼く。辺の文言は同ディレクトリの mermaid（[`review-overview.mmd`](docs/architecture/review-overview.mmd) ほか）。README には画像だけを出す。
 

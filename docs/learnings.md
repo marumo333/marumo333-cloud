@@ -1527,5 +1527,24 @@
 
 - 図の文言を変えたら、`docs/architecture/*.mmd` と `node scripts/render-architecture-gif.mjs` の両方を直す。描き直しには Python の Pillow と、WenQuanYi Micro Hei が要る。
 
+---
+
+## 2026-12-20 — 入れ子の型検査は CI を必須にする
+
+**問い**
+
+- 既定の型検査が見ない `apps/web/tsconfig.json` を、ゲート自身が見るべきか。クラウドの `pnpm test` が Lean 展開で落ちるのはなぜか。
+
+**効いた**
+
+- 既定の探索は先勝ちのまま残す。入れ子の tsconfig は、その木を書き、かつ `typecheck` か `tsc` を書く workflow が無いと feature-gate が失敗する（[[0055]]）。
+- Lean の `.tar.zst` は `zstd` CLI で展開する。`libzstd1` だけでは `zstd --version` が失敗する。クラウドの install に `zstd` を足す。
+- checkout の `persist-credentials: false` は、トークンを `.git/config` に残さない。
+- 番号つきの選択は、要件を決めるときと実装を確認するときに必須にする。指示されるまで出さない運用は、ゲートが止める。`--pick` は提示の代わりにしない。
+
+**失敗 / リスク**
+
+- workflow がディレクトリ名と `tsc` を書いていても、実際にその tsconfig を実行しているかは見ない。実行の正しさは、その CI の試験が持つ。
+
 
 

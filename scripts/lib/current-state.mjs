@@ -1,4 +1,5 @@
 /** 現状を1枚の図にし、最新の選択が今の差分と既存の依存を覆うかを残す。 */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listDiffPaths } from './packet-policy.mjs';
@@ -12,6 +13,15 @@ const IMPLEMENTATION = ['scripts/', 'formal/', 'policy/', 'features/', 'src/', '
 export function isImplementationPath(path) {
 	const rel = String(path ?? '').replaceAll('\\', '/');
 	return IMPLEMENTATION.some((prefix) => rel.startsWith(prefix));
+}
+
+/**
+ * 要件の json と、実装・要件のパス。選択の対象。
+ * @param {string} path
+ */
+export function isChoicePath(path) {
+	const rel = String(path ?? '').replaceAll('\\', '/');
+	return isImplementationPath(rel) || rel.startsWith('requirements/');
 }
 
 /**
@@ -137,18 +147,94 @@ export function existingDeps(root, changed) {
  * @param {string[]} [existing]
  */
 export function choiceGap(diff, workLogText, existing = []) {
-	const need = diff.filter(isImplementationPath);
+	const need = diff.filter(isChoicePath);
 	if (!need.length) return [];
 	let latest = null;
 	for (const row of parseWorkLog(workLogText)) {
 		if (choiceFormOk(row)) latest = row;
 	}
 	if (!latest || !Array.isArray(latest.paths)) return need;
-	const listed = latest.paths.filter((path) => typeof path === 'string' && isImplementationPath(path));
+	const listed = latest.paths.filter((path) => typeof path === 'string' && isChoicePath(path));
 	if (!sameSet(need, listed)) return need;
 	const named = Array.isArray(latest['既存']) ? latest['既存'].filter((path) => typeof path === 'string') : [];
 	if (!sameSet(named, existing)) return ['既存の実装が選択と違う'];
 	return [];
+}
+
+/**
+ * @param {Record<string, unknown>} left
+ * @param {Record<string, unknown>} right
+ */
+function sameRow(left, right) {
+	return JSON.stringify(left) === JSON.stringify(right);
+}
+
+/**
+ * この変更で足した作業ログ。前の木が接頭辞でなければ、今のログ全体を見る。
+ * @param {string} beforeText
+ * @param {string} afterText
+ */
+function addedWorkRows(beforeText, afterText) {
+	const before = parseWorkLog(beforeText);
+	const after = parseWorkLog(afterText);
+	if (after.length >= before.length && before.every((row, index) => sameRow(row, after[index]))) {
+		return { after, added: after.slice(before.length) };
+	}
+	return { after, added: after };
+}
+
+/**
+ * 要件を決めた記録と、実装を確認する自己レビューは、番号つきの選択が無いと残る。
+ * @param {string} beforeText
+ * @param {string} afterText
+ */
+export function choiceMomentGaps(beforeText, afterText) {
+	const { added } = addedWorkRows(beforeText, afterText);
+	/** @type {string[]} */
+	const gaps = [];
+	if (added.some((row) => row.kind === 'decided' && row.what === '要件') && !added.some((row) => choiceFormOk(row))) {
+		gaps.push('要件設定の選択が無い');
+	}
+	if (added.some((row) => row.kind === 'self-review')) {
+		const lastDone = added.findLastIndex((row) => row.kind === 'done');
+		if (!added.slice(lastDone + 1).some((row) => choiceFormOk(row))) gaps.push('実装確認の選択が無い');
+	}
+	return gaps;
+}
+
+/**
+ * @param {string} root
+ * @param {string} rev
+ */
+function workLogAtRev(root, rev) {
+	try {
+		return execFileSync('git', ['show', `${rev}:cycle/work-log.jsonl`], {
+			cwd: root,
+			encoding: 'utf8',
+			stdio: ['ignore', 'pipe', 'ignore']
+		});
+	} catch {
+		return '';
+	}
+}
+
+/**
+ * @param {string} root
+ */
+function mergeBaseRev(root) {
+	for (const name of ['origin/main', 'main']) {
+		try {
+			const rev = execFileSync('git', ['merge-base', name, 'HEAD'], {
+				cwd: root,
+				encoding: 'utf8',
+				stdio: ['ignore', 'pipe', 'ignore']
+			}).trim();
+			if (rev) return rev;
+		} catch {
+			// 次の名前を見る
+		}
+	}
+	return '';
 }
 
 /**
@@ -167,5 +253,13 @@ export function skillWorkflowGaps(diff) {
  */
 export function choiceGapAt(root) {
 	const diff = listDiffPaths(root);
-	return choiceGap(diff, gateWorkLog(root), existingDeps(root, diff.filter(isImplementationPath)));
+	return choiceGap(diff, gateWorkLog(root), existingDeps(root, diff.filter(isChoicePath)));
+}
+
+/**
+ * @param {string} root
+ */
+export function choiceMomentGapsAt(root) {
+	const base = mergeBaseRev(root);
+	return choiceMomentGaps(base ? workLogAtRev(root, base) : '', gateWorkLog(root));
 }

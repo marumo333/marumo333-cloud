@@ -51,6 +51,6 @@ node scripts/check-behavior.mjs
 
 ## 1周
 
-1. 親は grok-4.7-xhigh。検証と内省は親が行う。検証用の subagent は出さない。品質の機械ゲートは人が頼まなくても commit で走る。追加のモデル席は人が明示した1回だけ。検証環境は Cursor のクラウドが配り、親が Grok Bot を1回起動して操作する。記録が無いとゲートが失敗する。code-review と security-reviewer は毎タスクでは起動しない。検査の印は、要件で確かめたあと、push の前に commit する。印が無い push は hook が拒否する。
+1. 親は grok-4.7-xhigh。検証と内省は親が行う。検証用の subagent は出さない。品質の機械ゲートは人が頼まなくても commit で走る。追加のモデル席は人が明示した1回だけ。要件を決めるときと、実装を確認するときは、指示を待たず番号つきの選択肢を出す。検証環境は Cursor のクラウドが配り、親が Grok Bot を1回起動して操作する。記録が無いとゲートが失敗する。code-review と security-reviewer は毎タスクでは起動しない。検査の印は、要件で確かめたあと、push の前に commit する。印が無い push は hook が拒否する。
 2. 機能は `node scripts/start-feature.mjs <slug>` の振る舞いとテストで進める。
 3. 人間が作業の PR をマージしても、次の周の台帳は開かない。失敗の記録は `docs/learnings.md` で、必要なときだけ読む。Feature 票は開かない。エージェントは自動起動しない。

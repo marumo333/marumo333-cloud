@@ -16,7 +16,7 @@
 | ホストの既定 | 実行モデルは grok-4.7-xhigh。共有の yaml と agent の `model:` に書く。 |
 | 初期化 | `node scripts/init.mjs`。`--product` は消す予定の一覧だけを出す。プロダクトの remote でファイルを空の周に戻すのは `--product --apply` だけ。検証環境の画面も未確認へ戻す。このファイルは無いときだけ作り、あるときは残す。 |
 | 蓄積 | `docs/learnings.md` の日記。テンプレートの remote では残す。プロダクトでは `--apply` のときだけ日付付きの日記を落とし、失敗の記録は必要なときだけ読む。 |
-| プロダクトコード | `features/` と `src/` と `app/` と `apps/` と `crates/`。`features/` は振る舞いのテスト、`src/` `app/` `apps/` は `tsc --noEmit`、`crates/` は `cargo test` を見る。 |
+| プロダクトコード | `features/` と `src/` と `app/` と `apps/` と `crates/`。`features/` は振る舞いのテスト、`src/` `app/` `apps/` は `tsc --noEmit`、`crates/` は `cargo test` を見る。既定の探索が見ない入れ子の tsconfig は、その木を型検査する CI が無いと失敗する。 |
 | 画面検証 | `app/` `apps/` `src/` `public/` `verify-env/` の tsx、jsx、vue、svelte、css、html を、操作して残すスクリーンショットか録画。記録は `cycle/runtime-verify.jsonl` と、各画面ファイルの sha256。実在する画像か動画が無い、または中身が変わった古い行では、ゲートが失敗する。 |
 | 検証環境 | Cursor のクラウドが `start` で `http://127.0.0.1:8765` に配る画面。置き場は `verify-env/`。 |
 | Grok Bot | 検証環境の画面を1回操作する実行。親が Cursor のクラウドで起動する。モデルは grok-4.7-xhigh。code-review と security-reviewer ではない。 |
@@ -29,7 +29,7 @@
 | モデル検査 | TLA+ を TLC で有限状態まで調べる。反例は状態の順。実装ファイルは実行しない。 |
 | 証明 | Lean が、Lean に書いた純粋な関数の性質を、入力の上限なしで確かめる。実装ファイルは実行しない。 |
 | 要件オラクル | 実装の入出力を書いた観測結果。置き場は `requirements/*.json`。ゲートは実装をその入出力で実行し、公開 URL があれば取得して比べる。期待値が実装の字句である行、モデル検査か証明の合格だけを根拠にする行は失敗する。要件と実装は同じ commit に載せてよい。合格を書いたファイルはトークンにしない。 |
-| 選択 | 実装の前に `node scripts/work-log.mjs choose` のセッションで人が決めること。番号か自由記述を1行入れる。作業ログの progress で what は選択。最新の1行だけを見る。選択肢は2つ以上、推奨は1つ。paths は今の実装差分と一致する。既存は、その差分が読むファイルと、それを読むファイルである。図は `node scripts/current-state.mjs`。一致しない実装差分はゲートが失敗する。 |
+| 選択 | `node scripts/work-log.mjs choose` のセッションで人が決めること。番号か自由記述を1行入れる。要件を決めるときと、実装を確認するときは、指示を待たず、番号つきの選択肢と推奨を1つ会話に出す。`--pick` は会話への提示の代わりにしない。作業ログの progress で what は選択。最新の1行だけを見る。選択肢は2つ以上、推奨は1つ。paths は今の実装差分と要件の差分と一致する。既存は、その差分が読むファイルと、それを読むファイルである。図は `node scripts/current-state.mjs`。要件を決めた記録と、実装を確認する自己レビューに選択が無いとゲートが失敗する。一致しない差分も失敗する。 |
 
 ## Object type
 

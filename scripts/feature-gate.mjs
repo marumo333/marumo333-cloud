@@ -12,9 +12,10 @@ import { ensureOpa } from './ensure-opa.mjs';
 import { runCheckBehavior } from './check-behavior.mjs';
 import { designBehaviorGapAt } from './lib/design-behavior.mjs';
 import { checksForProductPaths, runCrateTests } from './lib/product-diff.mjs';
+import { nestedTypecheckGaps } from './lib/nested-typecheck.mjs';
 import { assessProcedure, evalProductPaths, listDiffPaths } from './lib/packet-policy.mjs';
 import { screenGap } from './lib/runtime-verify.mjs';
-import { choiceGapAt, choiceSheet, currentFigure, skillWorkflowGaps } from './lib/current-state.mjs';
+import { choiceGapAt, choiceMomentGapsAt, choiceSheet, currentFigure, skillWorkflowGaps } from './lib/current-state.mjs';
 import { workGapAt } from './lib/work-log.mjs';
 
 /**
@@ -211,9 +212,11 @@ if (import.meta.url === entry) {
 		cwd: ROOT
 	});
 	runProductDiff(layout);
+	const nestedGaps = nestedTypecheckGaps(layout.dataRoot);
+	if (nestedGaps.length) fail(`入れ子の tsconfig を型検査する CI が無い: ${nestedGaps.join('、')}`);
 	let missingChoice;
 	try {
-		missingChoice = choiceGapAt(layout.dataRoot);
+		missingChoice = [...choiceGapAt(layout.dataRoot), ...choiceMomentGapsAt(layout.dataRoot)];
 	} catch (e) {
 		fail(`選択を読めない: ${e.message || e}`);
 	}
