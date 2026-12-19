@@ -104,6 +104,32 @@ test('画面の差分は親が実行し、追加のレビュー席は毎タス�
 	assert.match(read('.cursor/environment.json'), /verify-env-serve\.mjs/);
 });
 
+test('feature-gate の checkout はトークンを .git/config に残さない', () => {
+	assert.match(read('.github/workflows/feature-gate.yml'), /persist-credentials:\s*false/);
+});
+
+test('クラウドの install は Lean の展開に使う zstd CLI を入れる', () => {
+	const cloud = JSON.parse(read('.cursor/environment.json'));
+	assert.match(cloud.install, /apt-get install -y -qq zstd /);
+	assert.match(read('AGENTS.md'), /クラウドの install も zstd、git、OpenSSL、libzstd を apt で入れる/);
+});
+
+test('要件を決めるときと実装を確認するときは番号つきの選択肢を出す', () => {
+	const canon = read('AGENTS.md');
+	assert.match(canon, /要件を決めるとき/);
+	assert.match(canon, /実装を確認するとき/);
+	assert.match(canon, /番号つきの選択肢/);
+	assert.match(canon, /指示を待たず/);
+	assert.match(canon, /`--pick` は会話への提示の代わりにしない/);
+	assert.doesNotMatch(canon, /調査で更新候補が複数あるとき/);
+	assert.match(read('scripts/feature-gate.mjs'), /choiceMomentGapsAt/);
+});
+
+test('入れ子の tsconfig は、その木を型検査する CI が無いと失敗する', () => {
+	assert.match(read('AGENTS.md'), /入れ子の tsconfig は、その木を型検査する CI が無いと失敗する/);
+	assert.match(read('scripts/feature-gate.mjs'), /nestedTypecheckGaps/);
+});
+
 test('機械ゲートと親の3観点は人が頼まなくても走り、追加席だけが人を待つ', () => {
 	const skill = read('.cursor/skills/adversarial-review/SKILL.md');
 	assert.match(skill, /人がレビューを頼まなくても/);

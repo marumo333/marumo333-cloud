@@ -11,6 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: pnpm
         run: corepack enable && corepack prepare pnpm@10.34.10 --activate && pnpm install --frozen-lockfile
       - name: チェックアウトのゲートを実行する

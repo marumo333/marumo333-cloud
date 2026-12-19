@@ -134,3 +134,24 @@ test('ゲートは選択の欠けを図つきで止める', () => {
 	assert.match(gate, /人の選択が無い/);
 	assert.match(gate, /自由記述/);
 });
+
+test('要件の差分は選択が無いと残る', () => {
+	assert.deepEqual(choiceGap(['requirements/clamp-mid.json'], ''), ['requirements/clamp-mid.json']);
+	assert.deepEqual(choiceGap(['features/demo/requirements.md'], ''), ['features/demo/requirements.md']);
+	const row = choiceRow({ paths: ['requirements/clamp-mid.json'] });
+	assert.deepEqual(choiceGap(['requirements/clamp-mid.json'], `${JSON.stringify(row)}\n`), []);
+});
+
+test('要件を決めた記録と、実装の確認の自己レビューは選択が無いと残る', async () => {
+	const { choiceMomentGaps } = await import('./lib/current-state.mjs');
+	const decided = `${JSON.stringify({ kind: 'decided', what: '要件', left: ['実装'] })}\n`;
+	assert.deepEqual(choiceMomentGaps('', decided), ['要件設定の選択が無い']);
+	const withChoice = `${JSON.stringify(choiceRow({ paths: ['features/demo/requirements.md'] }))}\n${decided}`;
+	assert.deepEqual(choiceMomentGaps('', withChoice), []);
+	const done = `${withChoice}${JSON.stringify({ kind: 'done', left: [] })}\n`;
+	const reviewed = `${done}${JSON.stringify({ kind: 'self-review', sha256: 'a'.repeat(64), fix: 0, pass: 1, left: [] })}\n`;
+	assert.deepEqual(choiceMomentGaps('', reviewed), ['実装確認の選択が無い']);
+	const confirmed = `${done}${JSON.stringify(choiceRow({ paths: ['scripts/feature-gate.mjs'] }))}\n${JSON.stringify({ kind: 'self-review', sha256: 'a'.repeat(64), fix: 0, pass: 1, left: [] })}\n`;
+	assert.deepEqual(choiceMomentGaps('', confirmed), []);
+	assert.deepEqual(choiceMomentGaps(reviewed, reviewed), []);
+});

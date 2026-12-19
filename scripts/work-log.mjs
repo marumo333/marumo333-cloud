@@ -4,7 +4,7 @@ import { stdin, stderr } from 'node:process';
 import { createInterface } from 'node:readline/promises';
 import { readWorkLog, resumeLines, appendWork, workGapAt, parseChoiceArgs, buildChoiceEntry } from './lib/work-log.mjs';
 import { digestFromEntries, parseTree } from './lib/pr-open.mjs';
-import { choiceSheet, currentFigure, existingDeps, isImplementationPath } from './lib/current-state.mjs';
+import { choiceSheet, currentFigure, existingDeps, isChoicePath } from './lib/current-state.mjs';
 import { listDiffPaths } from './lib/packet-policy.mjs';
 import { execFileSync } from 'node:child_process';
 
@@ -36,9 +36,9 @@ if (cmd === 'decided') {
 		console.error(`[work-log] ${e.message || e}`);
 		process.exit(1);
 	}
-	const paths = parsed.paths.length ? parsed.paths : listDiffPaths(root).filter(isImplementationPath);
+	const paths = parsed.paths.length ? parsed.paths : listDiffPaths(root).filter(isChoicePath);
 	if (!paths.length) {
-		console.error('[work-log] 実装差分が無い');
+		console.error('[work-log] 選択の対象が無い');
 		process.exit(1);
 	}
 	process.stderr.write(currentFigure(root));
